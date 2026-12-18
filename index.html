@@ -179,7 +179,7 @@ details ul{margin:6px 0 0;padding-left:20px}
         <li>6분이 지나면 <b>총력전</b>: 수도의 피해 감소가 사라집니다. 8분 이후 기지 75%를 가진 나라가 나오면 나머지는 항복합니다.</li>
         <li>많이 때린 나라일수록 그 나라가 당신을 노리고 반격해 옵니다. 시간이 지나면 잊습니다.</li>
         <li>기지 아래 게이지는 최대 병력 대비 현재 병력입니다. 노란색이면 가득 찬 것입니다.</li>
-        <li>PC에서 기지를 끄는 도중 <b>ESC</b>나 우클릭으로 취소할 수 있습니다.</li>
+        <li>PC에서 기지를 끄는 도중 <b>ESC</b>나 우클릭으로 취소할 수 있습니다. 그 외에는 ESC로 일시정지/계속합니다.</li>
         <li>처음 60초 동안은 아무도 수도를 노리지 않습니다. 수도가 위험하면 빨간 경고가 뜹니다.</li>
       </ul>
     </details>
@@ -408,7 +408,7 @@ function paintTerr(){
   {const pc=G.prevCv.getContext('2d');
     if(G.wave){pc.save();pc.beginPath();pc.arc(G.wave.x/G.g,G.wave.y/G.g,G.wave.r/G.g,0,Math.PI*2);pc.clip();pc.drawImage(G.terrCv,0,0);pc.restore()}
     else{pc.clearRect(0,0,G.gw,G.gh);pc.drawImage(G.terrCv,0,0)}
-    if(G.waveAt&&G.labels.length){G.wave={x:G.waveAt.x,y:G.waveAt.y,r:0}}G.waveAt=null}
+    if(G.waveAt&&G.painted){G.wave={x:G.waveAt.x,y:G.waveAt.y,r:0}}G.waveAt=null}
   const {gw,gh,land,near,bases,players,coast}=G,img=G.tctx.createImageData(gw,gh),d=img.data;
   const cols=players.map(p=>rgb(p.c.color)),neu=rgb(NEUTRAL);
   const own=new Int8Array(gw*gh);
@@ -424,12 +424,39 @@ function paintTerr(){
     if(o>=0){acc[o].x+=x;acc[o].y+=y;acc[o].n++}
   }
   G.tctx.putImageData(img,0,0);
-  G.labels=acc.map((a,o)=>{
-    if(a.n<40)return null;
-    const cx=a.x/a.n,cy=a.y/a.n;let bx=0,by=0,bd=1e9;
-    for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){if(own[y*gw+x]!==o)continue;const dd=(x-cx)**2+(y-cy)**2;if(dd<bd){bd=dd;bx=x;by=y}}
-    return {x:(bx+.5)*G.g,y:(by+.5)*G.g,n:a.n,name:players[o].c.name};
-  });
+  // one label per connected territory region, fully inside it and not overlapping other labels
+  const comp=new Int32Array(gw*gh).fill(-1),regs=[],stack=[],g=G.g;
+  for(let i0=0;i0<gw*gh;i0++){
+    const o=own[i0];if(o<0||comp[i0]>=0)continue;
+    const cells=[];comp[i0]=i0;stack.push(i0);
+    while(stack.length){const i=stack.pop();cells.push(i);const x=i%gw,y=(i/gw)|0;
+      for(const j of[x>0?i-1:-1,x<gw-1?i+1:-1,y>0?i-gw:-1,y<gh-1?i+gw:-1])if(j>=0&&comp[j]<0&&own[j]===o){comp[j]=i0;stack.push(j)}}
+    if(cells.length>=110)regs.push({o,cells});
+  }
+  regs.sort((a,b)=>b.cells.length-a.cells.length);
+  const labels=[],ownAt=(px,py)=>{const x=(px/g)|0,y=(py/g)|0;return x<0||y<0||x>=gw||y>=gh?-2:own[y*gw+x]};
+  for(const {o,cells} of regs){
+    const name=players[o].c.name;
+    let sx=0,sy=0;for(const i of cells){sx+=i%gw;sy+=(i/gw)|0}
+    const cx=(sx/cells.length+.5)*g,cy=(sy/cells.length+.5)*g;
+    const bs=bases.filter(b=>Math.abs(b.x-cx)<300&&Math.abs(b.y-cy)<300);
+    const f0=Math.max(15,Math.min(34,Math.sqrt(cells.length*g*g)/4.2));
+    let best=null;
+    for(const fs of[f0,f0*.8,f0*.65,14]){
+      const hw=name.length*fs*.52+3,hh=fs*.55;
+      let bv=-1e9;
+      for(let k=0;k<cells.length;k+=2){const i=cells[k],px=(i%gw+.5)*g,py=(((i/gw)|0)+.5)*g;
+        let ok=true;
+        for(const [dx,dy] of[[-hw,-hh],[hw,-hh],[-hw,hh],[hw,hh],[0,-hh],[0,hh],[-hw,0],[hw,0],[-hw/2,-hh],[hw/2,hh],[-hw/2,hh],[hw/2,-hh]])if(ownAt(px+dx,py+dy)!==o){ok=false;break}
+        if(!ok)continue;
+        if(labels.some(l=>Math.abs(l.x-px)<l.hw+hw+6&&Math.abs(l.y-py)<l.hh+hh+6))continue;
+        let md=90;for(const b of bs){const d=Math.max(0,Math.hypot(b.x-px,(b.y-6)-py)-hw*.6);if(d<md)md=d}
+        const v=md*2-Math.hypot(px-cx,py-cy)*.6;if(v>bv){bv=v;best={x:px,y:py,fs,hw,hh,o,name}}}
+      if(best)break;
+    }
+    if(best)labels.push(best);
+  }
+  G.labels=labels;G.painted=true;
   G.dirty=false;
 }
 
@@ -812,8 +839,10 @@ function render(){
   for(const r of G.rocks)drawRock(r);
   // labels
   ctx.textAlign='center';ctx.textBaseline='middle';
-  for(const l of G.labels){if(!l)continue;const fs=Math.max(24,Math.min(46,Math.sqrt(l.n)*1.1));
-    ctx.font=`${fs|0}px "Black Han Sans",sans-serif`;ctx.fillStyle='rgba(0,0,0,.26)';ctx.fillText(l.name,l.x,l.y+28)}
+  ctx.lineJoin='round';
+  for(const l of G.labels){const col=G.players[l.o].c.color;
+    ctx.font=`${l.fs|0}px "Black Han Sans",sans-serif`;ctx.lineWidth=Math.max(3,l.fs/6);ctx.strokeStyle=sh(col,.45);ctx.strokeText(l.name,l.x,l.y);
+    ctx.fillStyle='rgba(255,255,255,.95)';ctx.fillText(l.name,l.x,l.y)}
   // drag lines
   if(drag){
     const t=baseAt(drag,30);
@@ -1027,7 +1056,9 @@ function updSkb(){if(!G)return;const els=$('skb').children;
     el.lastChild.textContent=SKILLS[s.id].n+(s.cd>0?' '+Math.ceil(s.cd):'')})}
 setInterval(updSkb,150);
 $('skb').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)pressSkill(+b.dataset.i)});
-addEventListener('keydown',e=>{if(!G)return;if(e.key===' '){setRatio();e.preventDefault()}else if(e.key>='1'&&e.key<='3')pressSkill(+e.key-1);else if(e.key==='Escape'){if(drag){drag=null;toast('취소',700)}if(G.aim){G.aim=null;updSkb()}if(popBase)hidePop()}});
+addEventListener('keydown',e=>{if(!G)return;if(e.key===' '){setRatio();e.preventDefault()}else if(e.key>='1'&&e.key<='3')pressSkill(+e.key-1);else if(e.key==='Escape'){
+    if(drag){drag=null;toast('취소',700)}else if(G.aim){G.aim=null;updSkb()}else if(popBase)hidePop();
+    else if(!G.over&&$('end').hidden){if($('menu').hidden)$('bMenu').onclick();else $('bResume').onclick()}}});
 
 /* ---------- loop ---------- */
 let last=performance.now();
