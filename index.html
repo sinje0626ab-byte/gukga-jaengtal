@@ -177,6 +177,7 @@ details ul{margin:6px 0 0;padding-left:20px}
         <li>별 3개: 승리 · 목표 시간 안에 승리 · 기지를 하나도 뺏기지 않고 승리.</li>
         <li>5스테이지부터 적도 폭격을, 8스테이지부터 수도 보호막을 씁니다.</li>
         <li>6분이 지나면 <b>총력전</b>: 수도의 피해 감소가 사라집니다. 8분 이후 기지 75%를 가진 나라가 나오면 나머지는 항복합니다.</li>
+        <li><b>나라별 성향</b>(AI): 추모공화국 불굴 · 한국 전략가 · 일본 기습 전술 · 러시아 거침없는 진격 · 미국 신중한 계산 · 중국 대륙의 야망. 성격(돌격형 등)은 판마다 바뀌고, 성향은 나라마다 고정입니다(캠페인은 3스테이지부터).</li>
         <li>많이 때린 나라일수록 그 나라가 당신을 노리고 반격해 옵니다. 시간이 지나면 잊습니다.</li>
         <li>기지 아래 게이지는 최대 병력 대비 현재 병력입니다. 노란색이면 가득 찬 것입니다.</li>
         <li>PC에서 기지를 끄는 도중 <b>ESC</b>나 우클릭으로 취소할 수 있습니다. 그 외에는 ESC로 일시정지/계속합니다.</li>
@@ -215,6 +216,15 @@ const COUNTRIES=[
   {id:'ru',name:'러시아',color:'#e8782c'},
 ];
 const NEUTRAL='#bdbab0';
+// national traits: layered on top of the random personality, AI only
+const CT={
+  chumo:{n:'불굴',d:'수도를 끝까지 지키고, 빼앗긴 땅은 반드시 되찾으려 한다'},
+  kr:{n:'전략가',d:'계산이 정확하고 실수가 없다. 남들끼리 싸워 약해진 곳을 정확한 타이밍에 가져간다'},
+  jp:{n:'기습 전술',d:'병력을 비운 기지와 다른 나라와 싸우느라 바쁜 나라의 뒤를 노린다. 폭격 직후 곧바로 기습한다'},
+  ru:{n:'거침없는 진격',d:'병력을 거의 남기지 않고 쉬지 않고 밀어붙인다. 판단이 빠르다'},
+  us:{n:'신중한 계산',d:'충분히 모일 때까지 기다렸다가 여러 기지에서 모은 큰 병력으로 확실하게 친다. 보급과 업그레이드를 중시한다'},
+  cn:{n:'대륙의 야망',d:'영토 확장에 집착한다. 가장 큰 나라와 각국의 수도를 노린다'},
+};
 const PERS=['돌격형','방어형','기회주의형'];
 const CAP=[30,60,100],RATE=[1,1.45,2],UPC=[20,40];
 const TYPES={
@@ -383,7 +393,7 @@ function newGame(stage,opt={}){
     g,gw,gh,land,near,coast,mtn,rocks,cliffCv,shadowCv,glowCv,seaCv,terrCv,tctx:terrCv.getContext('2d'),
     labels:[],dirty:true,time:0,speed:1,paused:false,over:false,shake:0,chk:.3,sent:false,
     aiInt:Math.max(1.0,4.2-stage*0.22),sc:1,ox:0,oy:0,
-    mode,mods,cfg:{stage,opt},aiProd:1+Math.max(0,stage-9)*0.03,sd:false,label:opt.label||('스테이지 '+stage),spdMul:has('fast')?1.5:1,prodMul:has('rich')?1.5:1,
+    mode,mods,cfg:{stage,opt},trOn:mode!=='camp'||stage>=3,aiProd:1+Math.max(0,stage-9)*0.03,sd:false,label:opt.label||('스테이지 '+stage),spdMul:has('fast')?1.5:1,prodMul:has('rich')?1.5:1,
     intro:2.4,wave:null,prevCv:mk(gw,gh),cam:{x:W/2,y:H/2,z:1,tz:1},slow:0,flash:0,lastCap:{x:W/2,y:H/2},
     clouds:[0,1,2,3].map(()=>({x:R()*W,y:R()*H,r:90+R()*90,v:6+R()*8})),
     cmd:prog.cmd,pmul:1+prog.up.prod*.05,cdm:1-prog.up.cd*.06,lost:0,aim:null,
@@ -394,7 +404,7 @@ function newGame(stage,opt={}){
   showHUD(true);
   const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
   $('iT').textContent=G.label+(mode==='camp'?' · '+CHAP[Math.floor((stage-1)/3)]:'');
-  const chip=p=>`<span class="ch" style="background:${p.c.color}">${esc(p.c.name)}${p.ai?`<small>${p.ai}</small>`:''}</span>`;
+  const chip=p=>`<span class="ch" style="background:${p.c.color}">${esc(p.c.name)}${p.ai?`<small>${p.ai}${G.trOn?' · '+CT[p.c.id].n:''}</small>`:''}</span>`;
   $('iV').innerHTML=players.map(chip).join('<span class="vs">VS</span>');
   $('iM').textContent=mods.map(m=>MODS[m].n+': '+MODS[m].d).join(' · ');
   $('intro').hidden=false;
@@ -483,7 +493,7 @@ function hit(b,o){
   if(b.owner>=0)anger(b.owner,o,b.tp==='hq'?1.1:.55);
   if(b.count<0){
     const prev=b.owner;b.owner=o;b.count=-b.count;b.q=[];G.dirty=true;b.shield=0;if(prev===0)G.lost++;
-    if(prev>=0)anger(prev,o,22);
+    if(prev>=0)anger(prev,o,22);b.was=prev;
     if(prev===0&&G.players[o].ai)G.players[o].gr[0]=Math.max(0,G.players[o].gr[0]-15);
     G.waveAt={x:b.x,y:b.y};G.lastCap={x:b.x,y:b.y};if(o===0||prev===0)buzz(o===0?25:60);
     if(b.tp==='hq'){b.tp='bar';if(prev>=0)collapse(prev,o)}
@@ -535,10 +545,15 @@ const prodOf=(b,bon)=>RATE[b.lvl-1]*TYPES[b.tp].p*(1+(bon||0));
 /* ---------- AI ---------- */
 function aiThink(pi){
   const P=G.players[pi],mine=G.bases.filter(b=>b.owner===pi);if(!mine.length)return;
-  const pers=P.ai,R=Math.random;
-  const reserve=pers==='방어형'?6:pers==='돌격형'?1:3,margin=pers==='돌격형'?2:pers==='방어형'?6:4;
-  // slight sloppiness on early stages
-  if(R()<Math.max(0,0.45-G.stage*0.035))return;
+  const pers=P.ai,R=Math.random,tr=G.trOn?P.c.id:'';
+  const reserve=tr==='ru'?1:(pers==='방어형'?6:pers==='돌격형'?1:3)+(tr==='us'?2:0);
+  const margin=Math.max(.5,(pers==='돌격형'?2:pers==='방어형'?6:4)+(tr==='us'?3:0)-(tr==='kr'?1:0)-(tr==='ru'?1.5:0));
+  // slight sloppiness on early stages (the strategists slip half as often)
+  if(R()<Math.max(0,0.45-G.stage*0.035)*(tr==='kr'||tr==='us'?.5:1))return;
+  // who is the biggest other nation, and who is busy fighting someone else
+  const cnt=G.players.map((p,i)=>G.bases.filter(b=>b.owner===i).length);
+  let leader=-1;cnt.forEach((n,i)=>{if(i!==pi&&G.players[i].alive&&(leader<0||n>cnt[leader]))leader=i});
+  const busy=G.players.map(()=>0);for(const u of G.units)if(u.t.owner!==u.o&&u.t.owner!==pi)busy[u.o]++;
   // tally incoming: m = mine, f = reinforcements of target owner, o = others attacking
   const inc=new Map();
   const tal=(t,o,n)=>{let r=inc.get(t);if(!r){r={m:0,f:0,o:0};inc.set(t,r)}if(o===pi)r.m+=n;else if(o===t.owner)r.f+=n;else r.o+=n};
@@ -548,23 +563,23 @@ function aiThink(pi){
   for(const b of mine){
     const r=inc.get(b);if(!r||!r.o)continue;
     const gap=r.o-(b.count+r.m)+3;
-    if(gap>0&&(pers!=='돌격형'||b.tp==='hq'||R()<.4)){
+    if(gap>0&&(pers!=='돌격형'||b.tp==='hq'||tr==='chumo'||tr==='kr'||R()<.4)){
       const h=mine.filter(x=>x!==b&&x.count>gap+reserve).sort((a,c)=>dist(a,b)-dist(c,b))[0];
       if(b.tp==='hq'&&P.shld<=0){useSkill(pi,'shield',b);P.shld=45;toast(P.c.name+' 수도에 보호막!');return}
       if(h){send(h,b,gap+2);return}
     }
   }
   // bomb
-  if(P.bomb<=0&&R()<.5){
+  if(P.bomb<=0&&tr!=='jp'&&R()<.5){
     const ts=G.bases.filter(t=>t.owner>=0&&t.owner!==pi&&t.count>=12&&!(t.shield>0));
     if(ts.length){
-      const sc=t=>Math.min(...mine.map(m=>dist(m,t)))-(pers==='돌격형'&&t.owner===0?120:0)-t.count*2-P.gr[t.owner]*3;
+      const sc=t=>Math.min(...mine.map(m=>dist(m,t)))-(pers==='돌격형'&&t.owner===0?120:0)-t.count*2-P.gr[t.owner]*3-(tr==='cn'&&t.owner===leader?150:0);
       const t=ts.reduce((a,c)=>sc(c)<sc(a)?c:a);
       useSkill(pi,'bomb',t);P.bomb=50+R()*15;if(t.owner===0)toast(P.c.name+'의 폭격!');return;
     }
   }
   // upgrade / turret
-  const upCh=pers==='방어형'?.35:pers==='기회주의형'?.2:.1;
+  const upCh=(pers==='방어형'?.35:pers==='기회주의형'?.2:.1)+(tr==='us'?.15:tr==='cn'?.1:0);
   for(const b of [...mine].sort((a,c)=>c.count-a.count)){
     const c=upCost(b);
     if(c&&b.count>=c+reserve+4&&R()<upCh){upgrade(b);return}
@@ -574,7 +589,7 @@ function aiThink(pi){
       const front=G.bases.some(e=>e.owner>=0&&e.owner!==pi&&dist(e,b)<170);
       const sea=travel(b,nf)*SPEED>dist(b,nf)*1.35;
       const deps=mine.filter(x=>x.tp==='dep').length;
-      let tp=pers==='방어형'?(front?'tur':deps<3?'dep':null):pers==='돌격형'?(sea?'air':null):(sea?'port':deps<3&&!front?'dep':null);
+      let tp=tr==='us'&&!front&&deps<3?'dep':pers==='방어형'?(front?'tur':deps<3?'dep':null):pers==='돌격형'?(sea?'air':null):(sea?'port':deps<3&&!front?'dep':null);
       if(tp&&b.count>=TYPES[tp].cost+reserve+6){convert(b,tp);return}
     }
   }
@@ -582,26 +597,33 @@ function aiThink(pi){
   let best=null;
   for(const t of G.bases){
     if(t.owner===pi||(t.tp==='hq'&&G.time<60))continue;
-    const ss=mine.map(b=>({b,d:travel(b,t)*SPEED,a:Math.floor(b.count*0.9)-reserve})).filter(s=>s.a>0).sort((a,c)=>a.d-c.d).slice(0,G.time>240?7:4);
+    const ss=mine.map(b=>({b,d:travel(b,t)*SPEED,a:Math.floor(b.count*(tr==='ru'?.97:.9))-reserve})).filter(s=>s.a>0).sort((a,c)=>a.d-c.d).slice(0,(G.time>240?7:4)+(tr==='us'?3:0));
     if(!ss.length)continue;
     const avail=ss.reduce((s,x)=>s+x.a,0),d=ss[0].d;
     const r=inc.get(t)||{m:0,f:0,o:0};
     const grow=t.owner>=0?prodOf(t)*(d/SPEED):0;
     const need=(t.count+grow+r.f-r.o*0.5)*(t.tp==='hq'&&!G.sd?1.7:1)+(t.tp==='tur'?4+t.lvl*3:0)-r.m+margin-(t.owner>=0?P.gr[t.owner]/25:0);
-    if(need<=0||avail<need)continue;
+    const need2=tr==='us'?need*1.1:need;
+    if(need<=0||avail<need2)continue;
     let val=t.owner<0?1.3:1;
     if(t.owner===0&&pers==='돌격형')val*=1.2;
     if(t.owner>=0)val*=1+P.gr[t.owner]/40;
     if(pers==='기회주의형'&&t.owner>=0&&t.count<10)val*=1.7;
     val*=1+t.lvl*0.25;if(t.tp==='hq')val*=G.time<150?1:2.2;
+    if(tr==='kr')val*=1+Math.min(2,r.o/12);
+    if(tr==='jp'){if(t.owner>=0&&t.count<capOf(t)*.3)val*=1.9;if(t.owner>=0&&busy[t.owner]>=10)val*=1.5}
+    if(tr==='ru'&&t.owner>=0)val*=1.2;
+    if(tr==='cn'){if(t.owner<0)val*=1.5;if(t.owner===leader)val*=1.3;if(t.tp==='hq'&&G.time>=150)val*=1.3}
+    if(tr==='chumo'&&t.was===pi)val*=1.6;
     const score=val*100/(d+60)/(1+need*0.03);
-    if(!best||score>best.score)best={t,need,ss,score};
+    if(!best||score>best.score)best={t,need:need2,ss,score};
   }
+  if(best&&tr==='jp'&&P.bomb<=0&&best.t.owner>=0&&best.t.count>=8&&!(best.t.shield>0)){useSkill(pi,'bomb',best.t);P.bomb=50+R()*15;if(best.t.owner===0)toast(P.c.name+'의 기습 폭격!')}
   if(best){let rem=Math.ceil(best.need);for(const s of best.ss){const n=Math.min(s.a,rem);if(n>0){send(s.b,best.t,n);rem-=n}if(rem<=0)break}return}
   // overflow: nothing affordable, but production is being wasted at cap -> push forward or chip the weakest nearby target
   const foes=G.bases.filter(x=>x.owner!==pi);if(!foes.length)return;
   for(const b of mine){
-    if(b.count<capOf(b)*0.9)continue;
+    if(b.count<capOf(b)*(tr==='ru'?.7:.9))continue;
     const t=foes.reduce((a,x)=>travel(b,x)*SPEED+x.count*3<travel(b,a)*SPEED+a.count*3?x:a);
     const fw=mine.filter(m=>m!==b&&dist(m,t)<dist(b,t)-40&&m.count<capOf(m)*0.8).sort((a,c)=>dist(a,t)-dist(c,t))[0];
     send(b,fw||t,Math.floor(b.count*(b.tp==='hq'?0.4:0.6)));
@@ -666,7 +688,7 @@ function sim(dt){
   }
   G.units=G.units.filter(u=>!u.dead);
   // AI
-  G.players.forEach((p,i)=>{if(!p.ai||!p.alive)return;p.next-=dt;if(p.next<=0){p.next=(p.int||G.aiInt)*(0.7+Math.random()*0.6);aiThink(i)}});
+  G.players.forEach((p,i)=>{if(!p.ai||!p.alive)return;p.next-=dt;if(p.next<=0){p.next=(p.int||G.aiInt*(G.trOn&&p.c.id==='ru'?.75:G.trOn&&p.c.id==='kr'?.9:1))*(0.7+Math.random()*0.6);aiThink(i)}});
   // alive check
   if((G.chk-=dt)<=0){
     G.chk=.3;
