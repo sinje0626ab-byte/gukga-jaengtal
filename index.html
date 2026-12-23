@@ -17,8 +17,11 @@ button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;p
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 button:disabled{opacity:.45;cursor:default}
 #hud{position:fixed;top:8px;right:10px;display:flex;gap:8px;z-index:5}
-#hud button,#bRatio{background:rgba(20,40,52,.78);color:#fff;border:2px solid rgba(255,255,255,.25)}
+#hud button,#bRatio,#bAuto{background:rgba(20,40,52,.78);color:#fff;border:2px solid rgba(255,255,255,.25)}
 #hud button{min-width:52px;padding:0 10px}
+#bAuto{pointer-events:auto;font-size:15px;padding:0 12px}
+#bAuto.on{background:rgba(40,130,80,.88);border-color:#9ff0b8}
+#pop .rl{background:#2f6d8a;color:#fff}#pop .rl.on{background:#c0392b}
 #bottom{position:fixed;bottom:12px;left:0;right:0;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:0 8px;z-index:5;pointer-events:none}
 #skb{display:flex;gap:8px}
 #bRatio{pointer-events:auto;font-size:15px;padding:0 12px}
@@ -117,7 +120,7 @@ details ul{margin:6px 0 0;padding-left:20px}
   <button id="bSpeed" aria-label="게임 속도">1x</button>
   <button id="bMenu" aria-label="일시정지">II</button>
 </div>
-<div id="bottom" hidden><button id="bRatio">병력 <b>50%</b></button><div id="skb"></div></div>
+<div id="bottom" hidden><button id="bAuto" aria-label="자동 방어">🛡 자동</button><button id="bRatio">병력 <b>50%</b></button><div id="skb"></div></div>
 <div id="pop" hidden></div>
 <div id="toast"></div>
 <div id="intro" hidden><div class="ib"><div id="iT"></div><div id="iV"></div><div id="iM"></div></div></div>
@@ -177,6 +180,8 @@ details ul{margin:6px 0 0;padding-left:20px}
         <li>별 3개: 승리 · 목표 시간 안에 승리 · 기지를 하나도 뺏기지 않고 승리.</li>
         <li>5스테이지부터 적도 폭격을, 8스테이지부터 수도 보호막을 씁니다.</li>
         <li>6분이 지나면 <b>총력전</b>: 수도의 피해 감소가 사라집니다. 8분 이후 기지 75%를 가진 나라가 나오면 나머지는 항복합니다.</li>
+        <li><b>집결지</b>: 내 기지를 눌러 '집결지로 지정'하면(최대 3곳), 병력이 가득 찬 다른 기지가 가장 가까운 집결지로 알아서 병력을 보냅니다.</li>
+        <li><b>🛡 자동 방어</b>(오른쪽 위 버튼): 켜면 공격받는 기지에 근처 기지가 막을 만큼 알아서 지원을 보냅니다.</li>
         <li><b>나라별 성향</b>(AI): 추모공화국 불굴 · 한국 전략가 · 일본 기습 전술 · 러시아 거침없는 진격 · 미국 신중한 계산 · 중국 대륙의 야망. 성격(돌격형 등)은 판마다 바뀌고, 성향은 나라마다 고정입니다(캠페인은 3스테이지부터).</li>
         <li>많이 때린 나라일수록 그 나라가 당신을 노리고 반격해 옵니다. 시간이 지나면 잊습니다.</li>
         <li>기지 아래 게이지는 최대 병력 대비 현재 병력입니다. 노란색이면 가득 찬 것입니다.</li>
@@ -276,7 +281,7 @@ function dailyCfg(){const k=dayKey(),R=rng(k*31+7),ks=Object.keys(MODS);
 function streak(){let n=0;const d=new Date();if(!prog.daily[dayKey(d)])d.setDate(d.getDate()-1);
   while(prog.daily[dayKey(d)]){n++;d.setDate(d.getDate()-1)}return n}
 const CHAP=['섬 상륙전','해협 돌파','대륙 진격','세계대전','최종 통일'];
-const TIPS={1:'중립 기지(회색)를 먼저 먹어 몸집을 키우세요',2:'포탑 근처를 지나면 병사가 격추됩니다. 넉넉히 보내세요',3:'바다 건너는 항구·공항으로 공략하면 빠릅니다',4:'상대가 둘. 서로 싸우게 두고 빈집을 노리세요',5:'이제 적도 폭격을 씁니다',7:'세 나라 등장. 수도를 지키세요',8:'적이 위험할 때 수도에 보호막을 씁니다',10:'네 나라 등장. 끝까지 살아남으세요',13:'최종 장. 전 세계를 통일하세요'};
+const TIPS={1:'중립 기지(회색)를 먼저 먹어 몸집을 키우세요',2:'포탑 근처를 지나면 병사가 격추됩니다. 넉넉히 보내세요',3:'바다 건너는 항구·공항으로 공략하면 빠릅니다',4:'상대가 둘. 서로 싸우게 두고 빈집을 노리세요',5:'이제 적도 폭격을 씁니다',6:'땅이 넓어지면 기지를 눌러 집결지를 지정하고, 🛡 자동 방어를 켜 보세요',7:'세 나라 등장. 수도를 지키세요',8:'적이 위험할 때 수도에 보호막을 씁니다',10:'네 나라 등장. 끝까지 살아남으세요',13:'최종 장. 전 세계를 통일하세요'};
 let prog={unlocked:1,country:'chumo',daily:{},dGold:0,best:{},stars:{},gold:0,up:{prod:0,start:0,cd:0},cmds:['none'],cmd:'none',load:['bomb','shield']};
 const skillOpen=k=>prog.unlocked>=SKILLS[k].un;
 function fixProg(){
@@ -389,7 +394,7 @@ function newGame(stage,opt={}){
     for(let k=0;k<260;k++){let px=R()*W,py=R()*H;x.beginPath();x.moveTo(px,py);for(let s=0;s<3;s++){px+=(R()-.5)*60;py+=(R()-.5)*60;x.lineTo(px,py)}x.stroke()}}
   const terrCv=mk(gw,gh);
 
-  G={W,H,stage,bases,players,units:[],parts:[],rings:[],floats:[],shots:[],
+  G={autoDef:!!prog.autoDef,W,H,stage,bases,players,units:[],parts:[],rings:[],floats:[],shots:[],
     g,gw,gh,land,near,coast,mtn,rocks,cliffCv,shadowCv,glowCv,seaCv,terrCv,tctx:terrCv.getContext('2d'),
     labels:[],dirty:true,time:0,speed:1,paused:false,over:false,shake:0,chk:.3,sent:false,
     aiInt:Math.max(1.0,4.2-stage*0.22),sc:1,ox:0,oy:0,
@@ -400,7 +405,7 @@ function newGame(stage,opt={}){
     rush:players.map(()=>0),mob:players.map(()=>0)};
   G.sk=has('noskill')?[]:prog.load.map(id=>({id,cd:8,max:SKILLS[id].cd*G.cdm}));
   buildSkb();
-  $('bSpeed').textContent='1x';
+  $('bSpeed').textContent='1x';updAuto();
   showHUD(true);
   const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
   $('iT').textContent=G.label+(mode==='camp'?' · '+CHAP[Math.floor((stage-1)/3)]:'');
@@ -482,6 +487,32 @@ const costOf=(b,tp)=>Math.round(TYPES[tp].cost*(tp==='air'&&b.owner===0&&G.cmd==
 function convert(b,tp){const c=costOf(b,tp);if(b.tp==='hq'||b.tp===tp||b.count<c)return false;b.count-=c;b.tp=tp;
   G.rings.push({x:b.x,y:b.y,r:12,life:1,col:'#fff'});if(b.owner===0)tone(440,.12,'square',.03,1.5);return true}
 
+function toggleRally(b){
+  if(b.owner!==0)return;
+  if(b.rally){b.rally=false;toast('집결지 해제',900);return}
+  const rs=G.bases.filter(x=>x.rally&&x.owner===0);
+  if(rs.length>=3){rs[0].rally=false}
+  b.rally=true;toast('집결지 지정! 가득 찬 기지가 여기로 모여요',1800);tone(520,.08,'triangle',.05);tone(780,.12,'triangle',.05,0,.09);
+}
+// player helpers: rally forwarding + auto defense
+function playerAssist(){
+  const mine=G.bases.filter(b=>b.owner===0);if(!mine.length)return;
+  const inc=new Map();const tal=(t,o,n)=>{let r=inc.get(t);if(!r){r={f:0,e:0};inc.set(t,r)}if(o===0)r.f+=n;else r.e+=n};
+  for(const u of G.units)if(u.t.owner===0)tal(u.t,u.o,1);
+  for(const b of G.bases)for(const q of b.q)if(q.t.owner===0)tal(q.t,b.owner,q.n);
+  const threat=b=>{const r=inc.get(b);return r&&r.e>0};
+  if(G.autoDef){
+    for(const b of mine){const r=inc.get(b);if(!r||!r.e)continue;
+      const gap=Math.ceil(r.e*(b.tp==='hq'&&!G.sd?.6:1)-(b.count+r.f)+3);if(gap<=0)continue;
+      const hs=mine.filter(x=>x!==b&&!threat(x)&&x.count>=6).sort((a,c)=>dist(a,b)-dist(c,b));
+      let need=gap+2;for(const h of hs.slice(0,3)){const n=Math.min(need,Math.floor(h.count-3));if(n<1)continue;send(h,b,n);r.f+=n;need-=n;if(need<=0)break}
+    }
+  }
+  const rs=mine.filter(b=>b.rally);if(!rs.length)return;
+  for(const b of mine){if(b.rally||b.q.length||threat(b))continue;const cap=capOf(b);if(b.count<cap*.9)continue;
+    const t=rs.reduce((a,c)=>dist(c,b)<dist(a,b)?c:a);
+    send(b,t,b.count-Math.ceil(cap*.35))}
+}
 function anger(v,a,amt){
   if(v<0||v===a)return;const P=G.players[v];if(!P.ai||!P.alive)return;
   P.gr[a]=Math.min(100,P.gr[a]+amt);
@@ -492,7 +523,7 @@ function hit(b,o){
   b.count-=b.tp==='hq'&&!G.sd?.6:1;b.bump=1;
   if(b.owner>=0)anger(b.owner,o,b.tp==='hq'?1.1:.55);
   if(b.count<0){
-    const prev=b.owner;b.owner=o;b.count=-b.count;b.q=[];G.dirty=true;b.shield=0;if(prev===0)G.lost++;
+    const prev=b.owner;b.owner=o;b.count=-b.count;b.q=[];b.rally=false;G.dirty=true;b.shield=0;if(prev===0)G.lost++;
     if(prev>=0)anger(prev,o,22);b.was=prev;
     if(prev===0&&G.players[o].ai)G.players[o].gr[0]=Math.max(0,G.players[o].gr[0]-15);
     G.waveAt={x:b.x,y:b.y};G.lastCap={x:b.x,y:b.y};if(o===0||prev===0)buzz(o===0?25:60);
@@ -689,6 +720,7 @@ function sim(dt){
   G.units=G.units.filter(u=>!u.dead);
   // AI
   G.players.forEach((p,i)=>{if(!p.ai||!p.alive)return;p.next-=dt;if(p.next<=0){p.next=(p.int||G.aiInt*(G.trOn&&p.c.id==='ru'?.75:G.trOn&&p.c.id==='kr'?.9:1))*(0.7+Math.random()*0.6);aiThink(i)}});
+  if((G.asT=(G.asT||0)-dt)<=0){G.asT=.5;playerAssist()}
   // alive check
   if((G.chk-=dt)<=0){
     G.chk=.3;
@@ -826,6 +858,9 @@ function drawBase(b,hl){
     ctx.strokeStyle='#555';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x+9,y-31);ctx.lineTo(x+9,y-44);ctx.stroke();
     ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(x+9,y-44);ctx.lineTo(x+20,y-40.5+Math.sin(performance.now()/170+x)*1.8);ctx.lineTo(x+9,y-37);ctx.fill();
   }
+  if(b.rally&&b.owner===0){const fx=x-20,fy=y-40,w=Math.sin(performance.now()/260)*2;
+    ctx.strokeStyle='#3a2a10';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(fx,fy+30);ctx.lineTo(fx,fy);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(fx,fy);ctx.quadraticCurveTo(fx+9,fy+2+w,fx+18,fy+6);ctx.lineTo(fx,fy+13);ctx.closePath();ctx.fillStyle='#ffd24a';ctx.fill();ctx.strokeStyle='#7a5a00';ctx.lineWidth=1;ctx.stroke()}
   {const cap=capOf(b),f=Math.min(1,b.count/cap),gx=x-17,gy=y+21,gw2=34;
     rr(gx-1,gy-1,gw2+2,8,3.5);ctx.fillStyle='rgba(15,25,32,.8)';ctx.fill();
     if(f>0){rr(gx,gy,Math.max(3,gw2*f),6,3);ctx.fillStyle=b.count>=cap?'#ffd24a':(b.owner<0?'#d8d6cc':sh(col,1.25));ctx.fill()}
@@ -974,8 +1009,10 @@ function renderPop(){
   const T=TYPES[b.tp];
   $('pop').innerHTML=`<div class="t">Lv${b.lvl} ${T.n}</div><div class="d">${T.d}</div>`+
     (c?`<button id="pUp" data-c="${c}">업그레이드 · 병력 ${c}</button>`:`<button disabled>최대 레벨</button>`)+
+    `<button id="pRl" class="rl${b.rally?' on':''}">${b.rally?'⚑ 집결지 해제':'⚑ 집결지로 지정'}</button>`+
     (b.tp==='hq'?'':`<div class="cv">${KS.filter(k=>k!==b.tp).map(k=>`<button class="alt" data-k="${k}" data-c="${costOf(b,k)}" title="${TYPES[k].d}">${TYPES[k].n}<small>${costOf(b,k)}</small></button>`).join('')}</div>`);
   const up=$('pUp');if(up)up.onclick=()=>{upgrade(b);renderPop()};
+  $('pRl').onclick=()=>{toggleRally(b);renderPop()};
   $('pop').querySelectorAll('[data-k]').forEach(el=>el.onclick=()=>{convert(b,el.dataset.k);renderPop()});
   refreshPop();
 }
@@ -1055,6 +1092,8 @@ $('bPlay').onclick=()=>{$('menu').hidden=true;hidePop();
   else newGame(selStage)};
 $('bResume').onclick=()=>{$('menu').hidden=true;if(G)G.paused=false};
 $('bMenu').onclick=()=>{if(!G)return;$('intro').hidden=true;G.intro=0;G.paused=true;drag=null;G.aim=null;hidePop();buildMenu();$('menu').hidden=false};
+$('bAuto').onclick=()=>{if(!G)return;G.autoDef=!G.autoDef;prog.autoDef=G.autoDef;save();updAuto();toast(G.autoDef?'자동 방어 켬':'자동 방어 끔',1200)};
+function updAuto(){$('bAuto').classList.toggle('on',!!(G&&G.autoDef))}
 $('bSpeed').onclick=()=>{if(!G)return;G.speed=G.speed===1?2:1;$('bSpeed').textContent=G.speed+'x'};
 const setRatio=()=>{ratio=ratio===.5?1:.5;$('bRatio').innerHTML=`병력 <b>${ratio*100}%</b>`};
 $('bRatio').onclick=setRatio;
