@@ -902,11 +902,16 @@ function render(){
     ctx.fillStyle='rgba(255,255,255,.95)';ctx.fillText(l.name,l.x,l.y)}
   // drag lines
   if(drag){
-    const t=baseAt(drag,30);
+    const t=drag.moved?drag.t:null;
     ctx.lineWidth=4;ctx.lineCap='round';
     for(const s of drag.sel){ctx.strokeStyle='rgba(255,255,255,.85)';ctx.setLineDash([2,9]);ctx.beginPath();ctx.moveTo(s.x,s.y-6);ctx.lineTo(t?t.x:drag.x,t?t.y-6:drag.y);ctx.stroke()}
     ctx.setLineDash([]);
-    if(t&&!(drag.sel.length===1&&t===drag.sel[0])){ctx.strokeStyle=t.owner===0?'#fff':'#ffcf3f';ctx.lineWidth=3;circ(t.x,t.y-6,30);ctx.stroke()}
+    if(t&&!(drag.sel.length===1&&t===drag.sel[0])){const pu=1+.08*Math.sin(performance.now()/90);
+      ctx.fillStyle=t.owner===0?'rgba(255,255,255,.18)':'rgba(255,207,63,.22)';circ(t.x,t.y-6,34*pu);ctx.fill();
+      ctx.strokeStyle=t.owner===0?'#fff':'#ffcf3f';ctx.lineWidth=4;circ(t.x,t.y-6,34*pu);ctx.stroke();
+      let n=0;for(const s of drag.sel)if(s!==t)n+=Math.floor(s.count*ratio);
+      const lb=(t.owner===0?'+':'⚔ ')+n;ctx.font='bold 15px "Noto Sans KR",sans-serif';const w=ctx.measureText(lb).width+14;
+      rr(t.x-w/2,t.y-58,w,22,11);ctx.fillStyle='rgba(15,25,32,.85)';ctx.fill();ctx.fillStyle=t.owner===0?'#fff':'#ffcf3f';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(lb,t.x,t.y-47)}
   }
   // units
   const by=new Map();
@@ -973,25 +978,30 @@ function toWorld(e){return{x:(e.clientX-G.ox)/G.sc,y:(e.clientY-G.oy)/G.sc}}
 function baseAt(p,rad=34){let best=null,bd=rad;for(const b of G.bases){const d=Math.hypot(b.x-p.x,b.y-6-p.y);if(d<bd){bd=d;best=b}}return best}
 cv.addEventListener('pointerdown',e=>{
   if(!G||G.over||G.paused)return;
+  if(!e.isPrimary||drag)return;
   if(G.intro>0){G.intro=0;$('intro').hidden=true;return}
-  const p=toWorld(e),b=baseAt(p);
+  const p=toWorld(e),b=baseAt(p,Math.max(G.aim?40:48,(G.aim?32:40)/G.sc));
   if(G.aim){const s=G.sk.find(x=>x.id===G.aim);
     if(b&&canTarget(G.aim,b)){useSkill(0,G.aim,b);s.cd=s.max}else toast('여기엔 쓸 수 없어요');
     G.aim=null;updSkb();return}
   if(popBase&&b!==popBase)hidePop();
-  if(b&&b.owner===0){drag={sel:[b],x:p.x,y:p.y,sx:p.x,sy:p.y,moved:false};try{cv.setPointerCapture(e.pointerId)}catch(_){}}
+  if(b&&b.owner===0){drag={sel:[b],x:p.x,y:p.y,sx:p.x,sy:p.y,moved:false,t:b,id:e.pointerId};buzz(8);try{cv.setPointerCapture(e.pointerId)}catch(_){}}
 });
+// drop target: the nearest base within a generous radius, so a fingertip doesn't have to land exactly on it
+function dropAt(p){let best=null,bd=Math.max(60,56/G.sc);for(const b of G.bases){const d=Math.hypot(b.x-p.x,b.y-6-p.y);if(d<bd){bd=d;best=b}}return best}
 cv.addEventListener('pointermove',e=>{
-  if(!drag)return;const p=toWorld(e);drag.x=p.x;drag.y=p.y;
-  if(Math.hypot(p.x-drag.sx,p.y-drag.sy)>12)drag.moved=true;
-  const b=baseAt(p,26);if(b&&b.owner===0&&!drag.sel.includes(b)){drag.sel.push(b);tone(500+drag.sel.length*60,.04,'triangle',.03)}
+  if(!drag||e.pointerId!==drag.id)return;const p=toWorld(e);drag.x=p.x;drag.y=p.y;
+  if(Math.hypot(p.x-drag.sx,p.y-drag.sy)>Math.max(16,12/G.sc))drag.moved=true;
+  // pick up own bases the finger passes right over (tight radius so passing nearby doesn't grab them)
+  const b=baseAt(p,Math.max(22,18/G.sc));if(drag.moved&&b&&b.owner===0&&!drag.sel.includes(b)){drag.sel.push(b);buzz(6);tone(500+drag.sel.length*60,.04,'triangle',.03)}
+  const t=dropAt(p);if(t!==drag.t){drag.t=t;if(t&&t!==drag.sel[0]){buzz(10);tone(t.owner===0?620:760,.03,'triangle',.025)}}
 });
 function endDrag(e){
-  if(!drag)return;const d=drag;drag=null;
+  if(!drag||(e.pointerId!=null&&e.pointerId!==drag.id))return;const d=drag;drag=null;
   if(!G||G.over)return;
-  const p=toWorld(e),t=baseAt(p,30);
-  if(!d.moved&&t===d.sel[0]){showPop(t);return}
-  if(!t)return;
+  const t=d.moved?d.t:d.sel[0];
+  if(t===d.sel[0]&&d.sel.length===1){if(!d.moved)showPop(t);return}
+  if(!t){toast('놓은 곳에 기지가 없어요',800);return}
   const ss=d.sel.filter(s=>s!==t&&s.owner===0);
   let any=false;for(const s of ss){const n=Math.floor(s.count*ratio);if(n>=1){send(s,t,n);any=true}}
   if(any){G.sent=true;tone(440,.07,'square',.03,1.6)}
@@ -1137,7 +1147,7 @@ const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({prog}));
 const start=d=>{if(d&&d.prog)prog=Object.assign(prog,d.prog);fixProg();selStage=Math.min(prog.unlocked,MAXST);buildMenu();requestAnimationFrame(frame)};
 hot?.ready?hot.ready(start):start(hot?.data??{});
-window.__G=()=>G;window.__dbg={sim,newGame,fx,setG:v=>{G=v}};
+window.__G=()=>G;window.__dbg={sim,newGame,fx,setG:v=>{G=v},drag:()=>drag};
 }
 </script>
 </body>
