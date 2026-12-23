@@ -20,6 +20,7 @@ button:disabled{opacity:.45;cursor:default}
 #hud button,#bRatio,#bAuto{background:rgba(20,40,52,.78);color:#fff;border:2px solid rgba(255,255,255,.25)}
 #hud button{min-width:52px;padding:0 10px}
 #bAuto{pointer-events:auto;font-size:15px;padding:0 12px}
+#bSpeed.slow{background:rgba(40,90,150,.9);border-color:#9fd0ff}
 #bAuto.on{background:rgba(40,130,80,.88);border-color:#9ff0b8}
 #pop .rl{background:#2f6d8a;color:#fff}#pop .rl.on{background:#c0392b}
 #bottom{position:fixed;bottom:12px;left:0;right:0;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:0 8px;z-index:5;pointer-events:none}
@@ -191,6 +192,7 @@ details ul{margin:6px 0 0;padding-left:20px}
         <li>5스테이지부터 적도 폭격을, 8스테이지부터 수도 보호막을 씁니다.</li>
         <li>6분이 지나면 <b>총력전</b>: 수도의 피해 감소가 사라집니다. 8분 이후 기지 75%를 가진 나라가 나오면 나머지는 항복합니다.</li>
         <li><b>집결지</b>: 내 기지를 눌러 '집결지로 지정'하면(최대 3곳), 병력이 가득 찬 다른 기지가 가장 가까운 집결지로 알아서 병력을 보냅니다.</li>
+        <li><b>속도</b>: 오른쪽 위 버튼으로 1x → 2x → 0.5x. 복잡할 땐 0.5x로 천천히 처리하세요. 병력이 가득 차 놀고 있는 내 기지는 반짝입니다.</li>
         <li><b>🛡 자동 방어</b>(오른쪽 위 버튼): 켜면 공격받는 기지에 근처 기지가 막을 만큼 알아서 지원을 보냅니다.</li>
         <li><b>나라별 성향</b>(AI): 추모공화국 불굴 · 한국 전략가 · 일본 기습 전술 · 러시아 거침없는 진격 · 미국 신중한 계산 · 중국 대륙의 야망. 성격(돌격형 등)은 판마다 바뀌고, 성향은 나라마다 고정입니다(캠페인은 3스테이지부터).</li>
         <li>많이 때린 나라일수록 그 나라가 당신을 노리고 반격해 옵니다. 시간이 지나면 잊습니다.</li>
@@ -1007,6 +1009,10 @@ function drawBase0(b,hl){
   {const cap=capOf(b),f=Math.min(1,b.count/cap),gx=x-17,gy=y+21,gw2=34;
     rr(gx-1,gy-1,gw2+2,8,3.5);ctx.fillStyle='rgba(15,25,32,.8)';ctx.fill();
     if(f>0){rr(gx,gy,Math.max(3,gw2*f),6,3);ctx.fillStyle=b.count>=cap?'#ffd24a':(b.owner<0?'#d8d6cc':sh(col,1.25));ctx.fill()}
+    if(b.owner===0&&b.count>=cap&&!b.q.length&&G&&!G.over){const T2=performance.now()/1000;
+      ctx.strokeStyle=`rgba(255,226,110,${.45+.45*Math.sin(T2*6)})`;ctx.lineWidth=2;rr(gx-3,gy-3,gw2+6,12,5);ctx.stroke();
+      for(let i=0;i<3;i++){const a=T2*1.6+i*2.094+b.x,rad=30+Math.sin(T2*3+i)*3,sx=x+Math.cos(a)*rad,sy=y-6+Math.sin(a)*rad*.8,z=3.2+2.6*Math.max(0,Math.sin(T2*5+i*1.7));
+        ctx.fillStyle='#fff6c2';ctx.beginPath();ctx.moveTo(sx,sy-z*1.6);ctx.lineTo(sx+z*.45,sy-z*.45);ctx.lineTo(sx+z*1.6,sy);ctx.lineTo(sx+z*.45,sy+z*.45);ctx.lineTo(sx,sy+z*1.6);ctx.lineTo(sx-z*.45,sy+z*.45);ctx.lineTo(sx-z*1.6,sy);ctx.lineTo(sx-z*.45,sy-z*.45);ctx.closePath();ctx.strokeStyle="rgba(122,90,0,.8)";ctx.lineWidth=1;ctx.stroke();ctx.fill()}}
   }
   for(let i=0;i<b.lvl;i++){circ(x-8+i*8,y+7,2.6);ctx.fillStyle='#ffd24a';ctx.fill();ctx.strokeStyle='#7a5a00';ctx.lineWidth=1;ctx.stroke()}
   const s=1+b.bump*.3;
@@ -1282,7 +1288,7 @@ $('bResume').onclick=()=>{$('menu').hidden=true;if(G)G.paused=false};
 $('bMenu').onclick=()=>{if(!G)return;$('intro').hidden=true;G.intro=0;G.paused=true;drag=null;G.aim=null;hidePop();buildMenu();$('menu').hidden=false};
 $('bAuto').onclick=()=>{if(!G)return;G.autoDef=!G.autoDef;prog.autoDef=G.autoDef;save();updAuto();toast(G.autoDef?'자동 방어 켬':'자동 방어 끔',1200)};
 function updAuto(){$('bAuto').classList.toggle('on',!!(G&&G.autoDef))}
-$('bSpeed').onclick=()=>{if(!G)return;G.speed=G.speed===1?2:1;$('bSpeed').textContent=G.speed+'x'};
+$('bSpeed').onclick=()=>{if(!G)return;G.speed=G.speed===1?2:G.speed===2?.5:1;$('bSpeed').textContent=G.speed+'x';$('bSpeed').classList.toggle('slow',G.speed<1);tone(G.speed>1?880:G.speed<1?330:550,.06,'triangle',.04)};
 const setRatio=()=>{ratio=ratio===.5?1:.5;$('bRatio').innerHTML=`병력 <b>${ratio*100}%</b>`};
 $('bRatio').onclick=setRatio;
 const cycSnd=k=>{prog.snd=Object.assign({sfx:2,mus:2},prog.snd||{});prog.snd[k]=(prog.snd[k]+1)%4;save();audio();applyVol();
@@ -1317,9 +1323,9 @@ function frame(t){
   const dt=Math.min(.05,(t-last)/1000);last=t;
   if(G&&!G.paused){
     if(G.intro>0){G.intro-=dt;if(G.intro<=0)$('intro').hidden=true}
-    else if(!G.over)for(let i=0;i<G.speed;i++)sim(dt);
+    else if(!G.over){if(G.speed<1)sim(dt*G.speed);else for(let i=0;i<G.speed;i++)sim(dt)}
     if(G.slow>0)G.slow-=dt;
-    fx(G.slow>0?dt*.35:dt);
+    fx(dt*(G.slow>0?.35:1)*Math.min(1,G.speed));
   }
   render();requestAnimationFrame(frame);
 }
