@@ -454,7 +454,7 @@ function paintTerr(){
     const name=players[o].c.name;
     let sx=0,sy=0;for(const i of cells){sx+=i%gw;sy+=(i/gw)|0}
     const cx=(sx/cells.length+.5)*g,cy=(sy/cells.length+.5)*g;
-    const bs=bases.filter(b=>Math.abs(b.x-cx)<300&&Math.abs(b.y-cy)<300);
+    const bs=bases;
     const f0=Math.max(15,Math.min(34,Math.sqrt(cells.length*g*g)/4.2));
     let best=null;
     for(const fs of[f0,f0*.8,f0*.65,14]){
@@ -465,6 +465,7 @@ function paintTerr(){
         for(const [dx,dy] of[[-hw,-hh],[hw,-hh],[-hw,hh],[hw,hh],[0,-hh],[0,hh],[-hw,0],[hw,0],[-hw/2,-hh],[hw/2,hh],[-hw/2,hh],[hw/2,-hh]])if(ownAt(px+dx,py+dy)!==o){ok=false;break}
         if(!ok)continue;
         if(labels.some(l=>Math.abs(l.x-px)<l.hw+hw+6&&Math.abs(l.y-py)<l.hh+hh+6))continue;
+        if(bs.some(b=>px+hw>b.x-26&&px-hw<b.x+34&&py+hh>b.y-42&&py-hh<b.y+30))continue;
         let md=90;for(const b of bs){const d=Math.max(0,Math.hypot(b.x-px,(b.y-6)-py)-hw*.6);if(d<md)md=d}
         const v=md*2-Math.hypot(px-cx,py-cy)*.6;if(v>bv){bv=v;best={x:px,y:py,fs,hw,hh,o,name}}}
       if(best)break;
@@ -728,9 +729,11 @@ function sim(dt){
   if((G.chk-=dt)<=0){
     G.chk=.3;
     if(!G.sd&&G.time>=360){G.sd=true;toast('총력전! 이제 수도도 일반 기지처럼 피해를 받습니다',3200);tone(220,.2,'square',.05);tone(330,.3,'square',.05,0,.2)}
-    {const hq=G.bases.find(b=>b.owner===0&&b.tp==='hq');
-      if(hq){let inc=0;for(const u of G.units)if(u.t===hq&&u.o!==0)inc++;for(const b of G.bases)if(b.owner!==0)for(const q of b.q)if(q.t===hq)inc+=q.n;
-        hq.danger=inc*.6>hq.count;
+    {const im=new Map();for(const u of G.units)if(u.o!==0&&u.t.owner===0)im.set(u.t,(im.get(u.t)||0)+1);
+      for(const b of G.bases)if(b.owner!==0)for(const q of b.q)if(q.t.owner===0)im.set(q.t,(im.get(q.t)||0)+q.n);
+      for(const b of G.bases){if(b.owner!==0){b.inc=0;b.danger=false;continue}const n=im.get(b)||0;b.inc=n;b.danger=n*(b.tp==='hq'&&!G.sd?.6:1)>b.count}
+      const hq=G.bases.find(b=>b.owner===0&&b.tp==='hq');
+      if(hq){
         if(hq.danger&&G.time-(G.warnT||-99)>8){G.warnT=G.time;toast('수도 위험! 병력을 보내 막으세요',2200);tone(880,.12,'square',.04);tone(660,.12,'square',.04,0,.14)}}}
     G.players.forEach((p,i)=>{
       if(!p.alive)return;
@@ -838,7 +841,7 @@ function drawBase0(b,hl){
   ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(x,y+12,23,8,0,0,Math.PI*2);ctx.fill();
   rr(x-19,y-4,38,18,7);ctx.fillStyle='#b9b8b0';ctx.fill();
   rr(x-19,y-8,38,17,7);ctx.fillStyle='#ecebe4';ctx.fill();
-  if(b.danger&&b.owner===0){ctx.strokeStyle=`rgba(255,70,70,${.5+.5*Math.sin(performance.now()/120)})`;ctx.lineWidth=4;circ(x,y-6,33);ctx.stroke()}
+  if(b.danger&&b.owner===0){ctx.strokeStyle=`rgba(255,70,70,${.5+.5*Math.sin(performance.now()/120)})`;ctx.lineWidth=b.tp==='hq'?4:3;circ(x,y-6,b.tp==='hq'?33:30);ctx.stroke()}
   if(hl){ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.setLineDash([5,4]);circ(x,y-6,29);ctx.stroke();ctx.setLineDash([])}
   const tp=b.tp;
   if(tp==='tur'){
@@ -964,6 +967,10 @@ function render(){
   if(G.aim){const ph=(performance.now()/400)%1;ctx.strokeStyle='#ffcf3f';ctx.lineWidth=3;ctx.setLineDash([6,5]);
     for(const b of G.bases)if(canTarget(G.aim,b)){circ(b.x,b.y-6,26+ph*8);ctx.stroke()}ctx.setLineDash([])}
   for(const b of [...G.bases].sort((a,c)=>a.y-c.y))drawBase(b,hl.has(b));
+  ctx.font='800 11px "Noto Sans KR",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  for(const b of G.bases){if(b.owner!==0||!b.inc)continue;const lb='⚠ '+b.inc,w=ctx.measureText(lb).width+10,px=b.x+20,py=b.y-34,pu=b.danger?1+.1*Math.sin(performance.now()/100):1;
+    ctx.save();ctx.translate(px,py);ctx.scale(pu,pu);rr(-w/2,-8,w,16,8);ctx.fillStyle=b.danger?'#e0453a':'rgba(20,30,38,.85)';ctx.fill();ctx.strokeStyle=b.danger?'#fff':'#ff9a8a';ctx.lineWidth=1.5;ctx.stroke();
+    ctx.fillStyle='#fff';ctx.fillText(lb,0,.5);ctx.restore()}
   for(const [col,a] of planes){
     ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();for(const u of a){ctx.moveTo(u.x+3,u.y+14);ctx.arc(u.x,u.y+14,3,0,Math.PI*2)}ctx.fill();
     ctx.fillStyle=col;ctx.strokeStyle=sh(col,.45);ctx.lineWidth=1;ctx.beginPath();
@@ -989,9 +996,15 @@ function render(){
   const sum=tot.reduce((a,b)=>a+b,0)||1;
   rr(bx-3,byy-3,bw+6,bh+6,8);ctx.fillStyle='rgba(20,40,52,.78)';ctx.fill();
   let cx=bx;
-  G.players.forEach((p,i)=>{const w=bw*tot[i]/sum;if(w<=0)return;ctx.fillStyle=p.c.color;ctx.fillRect(cx,byy,w,bh);cx+=w});
+  let lead=0;tot.forEach((v,i)=>{if(v>tot[lead])lead=i});
+  const segs=[];G.players.forEach((p,i)=>{const w=bw*tot[i]/sum;if(w<=0)return;ctx.fillStyle=p.c.color;ctx.fillRect(cx,byy,w,bh);segs.push({i,x:cx,w});cx+=w});
+  ctx.font='800 11px "Noto Sans KR",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  for(const sg of segs){if(sg.i!==0&&sg.w<26)continue;const pc=Math.round(tot[sg.i]/sum*100)+'%',lb=(sg.i===lead&&segs.length>1?'👑':'')+pc;
+    if(sg.w<ctx.measureText(lb).width+6)continue;ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.45)';ctx.strokeText(lb,sg.x+sg.w/2,byy+bh/2+.5);ctx.fillStyle='#fff';ctx.fillText(lb,sg.x+sg.w/2,byy+bh/2+.5)}
+  {const me=segs.find(sg=>sg.i===0);if(me){ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.strokeRect(me.x+1,byy+1,Math.max(2,me.w-2),bh-2);
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(me.x+me.w/2-5,byy+bh+1);ctx.lineTo(me.x+me.w/2+5,byy+bh+1);ctx.lineTo(me.x+me.w/2,byy+bh+6);ctx.closePath();ctx.fill()}}
   ctx.fillStyle='#fff';ctx.font='700 12px "Noto Sans KR",sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';
-  const t=Math.floor(G.time);ctx.fillText(`${G.players[0].c.name} ${Math.round(tot[0]/sum*100)}%   ·   ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}   ·   ${G.label}${G.rush[0]>0?'   ·   진군 '+Math.ceil(G.rush[0]):''}${G.mob[0]>0?'   ·   총동원 '+Math.ceil(G.mob[0]):''}`,bx,byy+bh+14);
+  const t=Math.floor(G.time);ctx.fillText(`${G.players[0].c.name} ${Math.round(tot[0]/sum*100)}%   ·   ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}   ·   ${G.label}${G.rush[0]>0?'   ·   진군 '+Math.ceil(G.rush[0]):''}${G.mob[0]>0?'   ·   총동원 '+Math.ceil(G.mob[0]):''}`,bx,byy+bh+16);
   if(G.flash>0){ctx.fillStyle=`rgba(255,255,255,${G.flash*.45})`;ctx.fillRect(0,0,cw,ch)}
   if(G.mode==='camp'&&G.stage===1&&!G.sent&&!G.over&&G.intro<=0){
     ctx.textAlign='center';ctx.font='700 16px "Noto Sans KR",sans-serif';
