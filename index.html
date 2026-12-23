@@ -166,7 +166,7 @@ details ul{margin:6px 0 0;padding-left:20px}
       <button id="bResume" class="ghost" hidden>계속하기</button>
       <button id="bPlay" class="big">출격</button>
     </div>
-    <div class="row" style="margin-top:8px"><button id="bMute" class="ghost">소리 켜짐</button></div>
+    <div class="row" style="margin-top:8px"><button id="bSfx" class="ghost">효과음 보통</button><button id="bMus" class="ghost">음악 보통</button></div>
     <details>
       <summary>게임 방법</summary>
       <ul>
@@ -304,19 +304,92 @@ function circ(x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2)}
 const colOf=o=>o<0?NEUTRAL:G.players[o].c.color;
 
 /* ---------- sound ---------- */
-let AC=null,muted=false,lastPop=0;
+// buses: sfx + music -> compressor -> out. Levels live in prog.snd (0..3: 끔/작게/보통/크게)
+let AC=null,lastPop=0,BUS=null,NOISE=null;
+const LV=[0,.45,.8,1.15],LVN=['끔','작게','보통','크게'];
+function sndLv(k){const s=prog.snd||{};return s[k]==null?(k==='mus'?2:2):s[k]}
+function audio(){
+  if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}
+    const comp=AC.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=4;comp.connect(AC.destination);
+    const sfx=AC.createGain(),mus=AC.createGain(),duck=AC.createGain();sfx.connect(comp);mus.connect(duck).connect(comp);
+    BUS={sfx,mus,duck};applyVol();
+    const n=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;NOISE=n}
+  if(AC.state==='suspended')AC.resume().catch(()=>{});
+  return AC}
+function applyVol(){if(!BUS)return;BUS.sfx.gain.value=LV[sndLv('sfx')];BUS.mus.gain.value=LV[sndLv('mus')]*.55}
 function tone(f,d=.08,type='square',v=.04,slide=0,delay=0){
-  if(muted)return;
-  try{
-    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
-    const t0=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();
+  if(!sndLv('sfx'))return;
+  try{const A=audio();if(!A)return;
+    const t0=A.currentTime+delay,o=A.createOscillator(),g=A.createGain();
     o.type=type;o.frequency.setValueAtTime(f,t0);
     if(slide)o.frequency.exponentialRampToValueAtTime(f*slide,t0+d);
-    g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+d);
-    o.connect(g).connect(AC.destination);o.start(t0);o.stop(t0+d+.02);
+    g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+.005);g.gain.exponentialRampToValueAtTime(.0001,t0+d);
+    o.connect(g).connect(BUS.sfx);o.start(t0);o.stop(t0+d+.02);
   }catch(e){}
 }
-function pop(){const n=performance.now();if(n-lastPop<60)return;lastPop=n;tone(300+Math.random()*200,.04,'square',.015)}
+// filtered noise burst: explosions, impacts, snares
+function noise(d=.2,v=.1,f=1200,delay=0,type='lowpass',fEnd=0,bus){
+  const B=bus||'sfx';if(!sndLv(B))return;
+  try{const A=audio();if(!A)return;const t0=A.currentTime+delay,s=A.createBufferSource(),fl=A.createBiquadFilter(),g=A.createGain();
+    s.buffer=NOISE;fl.type=type;fl.frequency.setValueAtTime(f,t0);if(fEnd)fl.frequency.exponentialRampToValueAtTime(fEnd,t0+d);
+    g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+d);
+    s.connect(fl).connect(g).connect(BUS[B]);s.start(t0,Math.random()*.5);s.stop(t0+d+.02)}catch(e){}
+}
+function boom(v=1,delay=0){tone(90,.5*v+.2,'sine',.16*v,.35,delay);noise(.5*v+.15,.22*v,900,delay,'lowpass',120)}
+const SFX={
+  capture(){tone(523,.12,'triangle',.06);tone(659,.12,'triangle',.05,0,.07);tone(784,.22,'triangle',.06,0,.14);tone(1568,.25,'sine',.025,0,.14);noise(.08,.05,3000,0,'highpass')},
+  lost(){tone(196,.35,'sawtooth',.045,.5);tone(147,.45,'triangle',.06,.7,.05);noise(.25,.12,500)},
+  bomb(){noise(.35,.06,2500,0,'bandpass',400);boom(1.1,.3)},
+  shield(){tone(660,.35,'sine',.05,1.5);tone(990,.35,'sine',.03,1.5,.05);noise(.3,.03,4000,0,'highpass')},
+  hqFall(){boom(1.6);tone(330,.18,'triangle',.06,0,.15);tone(247,.4,'triangle',.06,0,.32)},
+  sd(){for(let i=0;i<3;i++){tone(220,.18,'square',.05,0,i*.22);tone(110,.18,'sawtooth',.04,0,i*.22)}noise(.6,.08,800,.66,'lowpass',100)},
+  win(){const n=[523,659,784,1046];n.forEach((f,i)=>{tone(f,.18,'square',.03,0,i*.13);tone(f,.2,'triangle',.06,0,i*.13)});
+    [523,659,784].forEach(f=>tone(f,1.1,'triangle',.045,0,.55));tone(1046,1.1,'sine',.04,0,.55);noise(.4,.05,5000,.55,'highpass')},
+  lose(){[392,311,262,196].forEach((f,i)=>tone(f,.35,'triangle',.06,0,i*.28));tone(98,1.2,'sawtooth',.03,0,1.1)}
+};
+function pop(){const n=performance.now();if(n-lastPop<70)return;lastPop=n;tone(260+Math.random()*160,.035,'triangle',.02);if(Math.random()<.35)noise(.03,.02,2500,0,'bandpass')}
+
+// ---- procedural music: lookahead step sequencer (16 steps per bar)
+const MUS={mode:'off',next:0,step:0,bar:0,timer:null};
+const NF=m=>440*Math.pow(2,(m-69)/12);
+const SONGS={
+  menu:{bpm:84,chords:[[57,60,64],[53,57,60],[48,52,55],[55,59,62]],drums:0,arp:1},
+  calm:{bpm:108,chords:[[57,60,64],[53,57,60],[48,52,55],[55,59,62]],drums:1,arp:1},
+  tense:{bpm:132,chords:[[50,53,57],[46,50,53],[45,49,52],[45,49,52]],drums:2,arp:2}
+};
+function mv(f,t,d,type,v,dest){const A=AC,o=A.createOscillator(),g=A.createGain();o.type=type;o.frequency.value=f;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(dest);o.start(t);o.stop(t+d+.05)}
+function mnoise(t,d,v,f,type){const A=AC,s=A.createBufferSource(),fl=A.createBiquadFilter(),g=A.createGain();s.buffer=NOISE;fl.type=type;fl.frequency.value=f;
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(fl).connect(g).connect(BUS.mus);s.start(t,Math.random()*.5);s.stop(t+d+.02)}
+function musStep(t,S){
+  const sp=60/S.bpm/4,st=MUS.step%16,ch=S.chords[MUS.bar%S.chords.length],out=BUS.mus;
+  if(st===0){for(const m of ch){mv(NF(m),t,sp*15,'triangle',.035,out);mv(NF(m)*1.004,t,sp*15,'sawtooth',.008,out)}}
+  // bass
+  if(S.drums===2?st%2===0:(st===0||st===6||st===8||st===14))mv(NF(ch[0]-24),t,sp*(S.drums===2?1.6:3),'triangle',.11,out);
+  // arpeggio
+  if(S.arp&&(S.arp===2||st%2===0)){const i=[0,1,2,1,0,2,1,2][(st>>(S.arp===2?0:1))%8];mv(NF(ch[i]+12),t,sp*1.4,'square',.012,out)}
+  // drums (calm drums fade in after 20s of play)
+  const dr=S.drums===1&&G&&G.time<20?0:S.drums;
+  if(dr){if(st%8===0||(dr===2&&st%4===0)){mv(150,t,.18,'sine',.16,out)}
+    if(st===4||st===12)mnoise(t,.12,dr===2?.08:.05,1800,'bandpass');
+    if(st%2===0)mnoise(t,.03,dr===2?.025:.015,7000,'highpass')}
+  MUS.step++;if(MUS.step%16===0)MUS.bar++;return sp}
+function musTick(){
+  if(!AC||!BUS||MUS.mode==='off')return;
+  const S=SONGS[MUS.mode];
+  BUS.duck.gain.setTargetAtTime(G&&G.paused&&!G.over?.35:1,AC.currentTime,.2);
+  if(MUS.next<AC.currentTime)MUS.next=AC.currentTime+.05;
+  while(MUS.next<AC.currentTime+.25)MUS.next+=musStep(MUS.next,S);
+}
+function setMusic(m){if(MUS.mode===m)return;MUS.mode=m;MUS.step=0;MUS.bar=0;if(!MUS.timer)MUS.timer=setInterval(musTick,60)}
+// pick music from game state
+function musPick(){
+  if(!G||G.over)return 'menu';
+  if(G.sd)return 'tense';
+  if(G.bases.some(b=>b.owner===0&&b.tp==='hq'&&b.danger))G.tenseT=G.time;
+  if(G.time-(G.tenseT??-99)<10)return 'tense';
+  return 'calm'}
+addEventListener('pointerdown',()=>{if(sndLv('mus')||sndLv('sfx')){audio();if(MUS.mode==='off')setMusic(musPick())}},{capture:true});
 
 /* ---------- game setup ---------- */
 let G=null;
@@ -535,8 +608,8 @@ function hit(b,o){
     for(let k=0;k<18;k++){const a=Math.random()*6.28,s=60+Math.random()*120;G.parts.push({x:b.x,y:b.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,col})}
     b.capT=1;b.hitT=0;G.rings.push({x:b.x,y:b.y-6,r:4,life:.8,col:'#fff'});
     if(o===0)for(let k=0;k<22;k++){const a=-Math.PI/2+(Math.random()-.5)*2.2,s=140+Math.random()*160;G.parts.push({x:b.x,y:b.y-20,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1.3,col:['#ffd24a','#fff',col,'#ff8fb1','#8fe3ff'][k%5],sz:5,g:1,rot:Math.random()*6})}
-    if(o===0){G.floats.push({x:b.x,y:b.y-34,t:'점령!',col:'#ffe36b',life:1});tone(523,.12,'triangle',.06);tone(784,.2,'triangle',.06,0,.1)}
-    else if(prev===0){G.shake=8;G.floats.push({x:b.x,y:b.y-34,t:'함락',col:'#ff6b6b',life:1});tone(160,.3,'sawtooth',.05,.5)}
+    if(o===0){G.floats.push({x:b.x,y:b.y-34,t:'점령!',col:'#ffe36b',life:1});SFX.capture()}
+    else if(prev===0){G.shake=8;G.floats.push({x:b.x,y:b.y-34,t:'함락',col:'#ff6b6b',life:1});SFX.lost()}
   }else pop();
 }
 
@@ -548,7 +621,7 @@ function collapse(pi,by){
   if(pi===0){P.alive=false;G.killer=by;finish(false,'hq');return}
   P.alive=false;
   toast(P.c.name+' 수도 함락! 나라가 무너졌다',2400);
-  tone(330,.15,'triangle',.06);tone(247,.3,'triangle',.06,0,.15);
+  SFX.hqFall();
 }
 function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
 /* ---------- skills ---------- */
@@ -558,8 +631,8 @@ function canTarget(id,t){const a=SKILLS[id].aim;
 function useSkill(pi,id,t){
   if(id==='bomb'){if(t.owner>=0)anger(t.owner,pi,18);const dmg=Math.max(5,t.count*.5)*(t.tp==='hq'?.5:1);t.count=Math.max(0,t.count-dmg);t.bump=1;
     for(let k=0;k<26;k++){const a=Math.random()*6.28,v=40+Math.random()*160;G.parts.push({x:t.x,y:t.y-8,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,col:k%3?'#ff9a3c':'#ffe08a'})}
-    G.rings.push({x:t.x,y:t.y-8,r:6,life:1,col:'#ff7a2c'});G.shake=Math.max(G.shake,7);tone(110,.45,'sawtooth',.07,.35)}
-  if(id==='shield'){t.shield=10;G.rings.push({x:t.x,y:t.y-8,r:10,life:1,col:'#9fe3ff'});tone(660,.3,'sine',.05,1.5)}
+    G.rings.push({x:t.x,y:t.y-8,r:6,life:1,col:'#ff7a2c'});G.shake=Math.max(G.shake,7);SFX.bomb()}
+  if(id==='shield'){t.shield=10;G.rings.push({x:t.x,y:t.y-8,r:10,life:1,col:'#9fe3ff'});SFX.shield()}
   if(id==='rush'){G.rush[pi]=8;tone(440,.25,'square',.03,2)}
   if(id==='mob'){G.mob[pi]=8;tone(300,.3,'triangle',.05,2)}
   if(id==='defect'){if(t.owner>=0)anger(t.owner,pi,30);t.owner=pi;t.count=Math.max(t.count,5);t.q=[];t.shield=0;G.dirty=true;G.waveAt={x:t.x,y:t.y};
@@ -728,7 +801,8 @@ function sim(dt){
   // alive check
   if((G.chk-=dt)<=0){
     G.chk=.3;
-    if(!G.sd&&G.time>=360){G.sd=true;toast('총력전! 이제 수도도 일반 기지처럼 피해를 받습니다',3200);tone(220,.2,'square',.05);tone(330,.3,'square',.05,0,.2)}
+    if(AC&&sndLv('mus')&&performance.now()>(MUS.hold||0))setMusic(musPick());
+    if(!G.sd&&G.time>=360){G.sd=true;toast('총력전! 이제 수도도 일반 기지처럼 피해를 받습니다',3200);SFX.sd()}
     {const im=new Map();for(const u of G.units)if(u.o!==0&&u.t.owner===0)im.set(u.t,(im.get(u.t)||0)+1);
       for(const b of G.bases)if(b.owner!==0)for(const q of b.q)if(q.t.owner===0)im.set(q.t,(im.get(q.t)||0)+q.n);
       for(const b of G.bases){if(b.owner!==0){b.inc=0;b.danger=false;continue}const n=im.get(b)||0;b.inc=n;b.danger=n*(b.tp==='hq'&&!G.sd?.6:1)>b.count}
@@ -772,8 +846,7 @@ function finish(win,why){
   G.slow=1.4;G.cam={x:G.lastCap.x,y:G.lastCap.y,z:1,tz:1.3};
   const t=Math.round(G.time),me=G.players[0].c.name;
   let gold=0,stars=-1,conds=[],extra='',desc;
-  if(win){tone(523,.15,'triangle',.06);tone(659,.15,'triangle',.06,0,.15);tone(784,.15,'triangle',.06,0,.3);tone(1046,.35,'triangle',.06,0,.45)}
-  else tone(220,.5,'sawtooth',.05,.5);
+  MUS.mode='off';MUS.hold=performance.now()+3500;if(win)SFX.win();else SFX.lose();setTimeout(()=>{if(sndLv('mus'))setMusic(musPick())},3500);
   const lose=`${me}의 ${why==='hq'?'수도가 함락되었습니다':why==='sur'?'세력이 밀려 항복했습니다':'마지막 기지가 무너졌습니다'}. 버틴 시간 ${fmt(t)}.`;
   if(G.mode==='camp'){
     const k='s'+G.stage,par=parOf(G.stage),first=win&&!prog.best[k],before=prog.unlocked;
@@ -1120,7 +1193,7 @@ function buildMenu(){
   $('upl').innerHTML=Object.entries(UPS).map(([k,v])=>{const l=prog.up[k],mx=l>=v.max,pr=upPrice(l);
     return `<button class="it" data-up="${k}" ${mx||prog.gold<pr?'disabled':''}><b>${v.n} Lv${l}/${v.max}</b><span>${v.d}</span><em>${mx?'최대':pr+' G'}</em></button>`}).join('');
   $('bResume').hidden=!(G&&!G.over);
-  $('bMute').textContent=muted?'소리 꺼짐':'소리 켜짐';
+  $('bSfx').textContent='효과음 '+LVN[sndLv('sfx')];$('bMus').textContent='음악 '+LVN[sndLv('mus')];
 }
 const nAIof=n=>Math.min(1+Math.floor((n-1)/3),4),parOf=n=>150+n*25;
 const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
@@ -1149,7 +1222,9 @@ function updAuto(){$('bAuto').classList.toggle('on',!!(G&&G.autoDef))}
 $('bSpeed').onclick=()=>{if(!G)return;G.speed=G.speed===1?2:1;$('bSpeed').textContent=G.speed+'x'};
 const setRatio=()=>{ratio=ratio===.5?1:.5;$('bRatio').innerHTML=`병력 <b>${ratio*100}%</b>`};
 $('bRatio').onclick=setRatio;
-$('bMute').onclick=()=>{muted=!muted;buildMenu()};
+const cycSnd=k=>{prog.snd=Object.assign({sfx:2,mus:2},prog.snd||{});prog.snd[k]=(prog.snd[k]+1)%4;save();audio();applyVol();
+  if(k==='mus'){if(prog.snd.mus)setMusic(musPick());else MUS.mode='off'}else tone(660,.08,'triangle',.06);buildMenu()};
+$('bSfx').onclick=()=>cycSnd('sfx');$('bMus').onclick=()=>cycSnd('mus');
 $('bRetry').onclick=()=>{$('end').hidden=true;const c=G.cfg;newGame(c.stage,c.opt.mode==='quick'?Object.assign({},c.opt,{seed:(Math.random()*1e9)|0}):c.opt)};
 $('bNext').onclick=()=>{$('end').hidden=true;selStage=Math.min(MAXST,G.stage+1);newGame(selStage)};
 $('bEndMenu').onclick=()=>{$('intro').hidden=true;$('end').hidden=true;G=null;showHUD(false);selStage=Math.min(prog.unlocked,MAXST);buildMenu();$('menu').hidden=false};
@@ -1189,7 +1264,7 @@ const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({prog}));
 const start=d=>{if(d&&d.prog)prog=Object.assign(prog,d.prog);fixProg();selStage=Math.min(prog.unlocked,MAXST);buildMenu();requestAnimationFrame(frame)};
 hot?.ready?hot.ready(start):start(hot?.data??{});
-window.__G=()=>G;window.__dbg={sim,newGame,fx,setG:v=>{G=v},drag:()=>drag};
+window.__G=()=>G;window.__dbg={sim,newGame,fx,setG:v=>{G=v},drag:()=>drag,mus:()=>MUS.mode+":"+(AC&&AC.state)};
 }
 </script>
 </body>
