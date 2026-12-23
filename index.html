@@ -50,6 +50,15 @@ h3{font-size:14px;font-weight:900;margin:14px 0 6px;color:#4a5a63}
 .cond{list-style:none;padding:0;margin:8px 0;font-size:14px;color:#3a4a53;text-align:left;display:grid;gap:4px}
 .cond li{background:#f3efe4;border-radius:8px;padding:6px 10px}
 .cond li.ok{background:#dff2e1}
+.cond li{opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s}.cond li.in{opacity:1;transform:none}
+.stars span{display:inline-block;transform:scale(0);transition:transform .35s cubic-bezier(.2,1.8,.4,1)}.stars span.in{transform:scale(1)}.stars span.off{color:#cfc6ad}
+#endC{width:100%;height:96px;display:block;margin:6px 0 4px;border-radius:10px;background:#eee8d8}
+.stx{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:6px 0}
+.stx div{background:#f3efe4;border-radius:10px;padding:6px 2px}.stx b{display:block;font:400 21px/1.1 "Black Han Sans",sans-serif}.stx span{font-size:11.5px;color:#5a6a73}
+#end .panel{animation:endIn .45s cubic-bezier(.2,1.3,.4,1)}@keyframes endIn{from{transform:scale(.85) translateY(20px);opacity:0}}
+#endT.win{background:linear-gradient(180deg,#ffcf3f,#e08a00);-webkit-background-clip:text;background-clip:text;color:transparent}
+#endT.lose{color:#5c6a72}
+#menuArt{width:100%;height:84px;display:block;border-radius:14px;margin:0 0 10px}
 #endG{font-weight:900;color:#6a4b00;margin:8px 0 0}
 #intro{position:fixed;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;pointer-events:none;padding:16px}
 #intro .ib{background:rgba(16,34,46,.92);color:#fff;border-radius:20px;padding:18px 20px;text-align:center;max-width:440px;animation:ib .45s cubic-bezier(.2,1.4,.4,1)}
@@ -127,6 +136,7 @@ details ul{margin:6px 0 0;padding-left:20px}
 
 <div id="menu" class="ov">
   <div class="panel">
+    <canvas id="menuArt" aria-hidden="true"></canvas>
     <div class="top"><h1>국가 쟁탈전</h1><span id="gold" class="gold">0 G</span></div>
     <p class="sub">기지를 끌어 병력을 보내고, 지도를 내 나라 색으로 칠하세요.</p>
     <div class="tabs"><button data-tab="op">작전</button><button data-tab="army">부대</button><button data-tab="shop">상점</button></div>
@@ -197,6 +207,8 @@ details ul{margin:6px 0 0;padding-left:20px}
     <h1 id="endT">승리</h1>
     <div id="endS" class="stars"></div>
     <p id="endD" class="sub"></p>
+    <canvas id="endC" aria-label="영토 변화 그래프"></canvas>
+    <div id="endX" class="stx"></div>
     <ul id="endL" class="cond"></ul>
     <p id="endG"></p>
     <div class="row">
@@ -469,7 +481,7 @@ function newGame(stage,opt={}){
 
   G={autoDef:!!prog.autoDef,W,H,stage,bases,players,units:[],parts:[],rings:[],floats:[],shots:[],
     g,gw,gh,land,near,coast,mtn,rocks,cliffCv,shadowCv,glowCv,seaCv,terrCv,tctx:terrCv.getContext('2d'),
-    labels:[],dirty:true,time:0,speed:1,paused:false,over:false,shake:0,chk:.3,sent:false,
+    st:{cap:0,sent:0,peak:0,kills:0},hist:[],histT:0,labels:[],dirty:true,time:0,speed:1,paused:false,over:false,shake:0,chk:.3,sent:false,
     aiInt:Math.max(1.0,4.2-stage*0.22),sc:1,ox:0,oy:0,
     mode,mods,cfg:{stage,opt},trOn:mode!=='camp'||stage>=3,aiProd:1+Math.max(0,stage-9)*0.03,sd:false,label:opt.label||('스테이지 '+stage),spdMul:has('fast')?1.5:1,prodMul:has('rich')?1.5:1,
     intro:2.4,wave:null,prevCv:mk(gw,gh),cam:{x:W/2,y:H/2,z:1,tz:1},slow:0,flash:0,lastCap:{x:W/2,y:H/2},
@@ -552,7 +564,7 @@ function paintTerr(){
 /* ---------- actions ---------- */
 function send(b,t,n){
   n=Math.floor(Math.min(n,b.count));if(n<1||b===t)return;
-  b.count-=n;b.q.push({t,n});
+  b.count-=n;b.q.push({t,n});if(b.owner===0)G.st.sent+=n;
 }
 function upCost(b){return b.lvl<3?UPC[b.lvl-1]:0}
 function upgrade(b){const c=upCost(b);if(!c||b.count<c)return false;b.count-=c;b.lvl++;
@@ -598,7 +610,7 @@ function hit(b,o){
   if(Math.random()<.45){const col=colOf(o),a=Math.random()*6.28;G.parts.push({x:b.x+Math.cos(a)*10,y:b.y-6+Math.sin(a)*8,vx:Math.cos(a)*70,vy:Math.sin(a)*70-30,life:.45,col,sz:3},{x:b.x,y:b.y-6,vx:(Math.random()-.5)*50,vy:-60-Math.random()*40,life:.35,col:'#fff3b0',sz:2.5})}
   if(b.owner>=0)anger(b.owner,o,b.tp==='hq'?1.1:.55);
   if(b.count<0){
-    const prev=b.owner;b.owner=o;b.count=-b.count;b.q=[];b.rally=false;G.dirty=true;b.shield=0;if(prev===0)G.lost++;
+    const prev=b.owner;b.owner=o;b.count=-b.count;b.q=[];b.rally=false;G.dirty=true;b.shield=0;if(prev===0)G.lost++;if(o===0)G.st.cap++;
     if(prev>=0)anger(prev,o,22);b.was=prev;
     if(prev===0&&G.players[o].ai)G.players[o].gr[0]=Math.max(0,G.players[o].gr[0]-15);
     G.waveAt={x:b.x,y:b.y};G.lastCap={x:b.x,y:b.y};if(o===0||prev===0)buzz(o===0?25:60);
@@ -789,7 +801,7 @@ function sim(dt){
     out:for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
       const a=grid.get((cx+i)*4096+cy+j);if(!a)continue;
       for(const v of a){if(v.dead||v.o===u.o||(v.k==='air')!==(u.k==='air'))continue;
-        if(Math.abs(v.x-u.x)<7&&Math.abs(v.y-u.y)<7){u.dead=v.dead=true;
+        if(Math.abs(v.x-u.x)<7&&Math.abs(v.y-u.y)<7){u.dead=v.dead=true;if(u.o===0||v.o===0)G.st.kills++;
           G.parts.push({x:u.x,y:u.y,vx:(Math.random()-.5)*60,vy:(Math.random()-.5)*60,life:.5,col:colOf(u.o)},{x:v.x,y:v.y,vx:(Math.random()-.5)*60,vy:(Math.random()-.5)*60,life:.5,col:colOf(v.o)});
           if(u.o===0||v.o===0)pop();break out}}
     }
@@ -801,6 +813,8 @@ function sim(dt){
   // alive check
   if((G.chk-=dt)<=0){
     G.chk=.3;
+    {const c=G.players.map((p,i)=>G.bases.filter(b=>b.owner===i).length);G.st.peak=Math.max(G.st.peak,c[0]);
+     if(G.time>=G.histT){G.histT=G.time+2;G.hist.push(c)}}
     if(AC&&sndLv('mus')&&performance.now()>(MUS.hold||0))setMusic(musPick());
     if(!G.sd&&G.time>=360){G.sd=true;toast('총력전! 이제 수도도 일반 기지처럼 피해를 받습니다',3200);SFX.sd()}
     {const im=new Map();for(const u of G.units)if(u.o!==0&&u.t.owner===0)im.set(u.t,(im.get(u.t)||0)+1);
@@ -877,17 +891,51 @@ function finish(win,why){
   }
   prog.gold+=gold;save();
   setTimeout(()=>{
-    $('endT').textContent=win?'승리':'패배';
-    $('endS').textContent=stars>=0?starStr(stars):'';
+    $('endT').textContent=win?'승리':'패배';$('endT').className=win?'win':'lose';
+    $('endS').innerHTML=stars>=0?[0,1,2].map(i=>`<span class="${i<stars?'':'off'}">${i<stars?'★':'☆'}</span>`).join(''):'';
     $('endD').textContent=desc;
     $('endL').innerHTML=conds.map(c=>`<li class="${c[1]?'ok':''}">${G.mode==='camp'?(c[1]?'★ ':'☆ '):''}${c[0]}</li>`).join('');
-    $('endG').textContent=(gold?`+${gold} G`:'')+extra;
+    const S=G.st;$('endX').innerHTML=[[S.cap,'점령'],[S.peak,'최대 기지'],[S.sent,'보낸 병력'],[fmt(t),'시간']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
+    $('endG').textContent='';
+    $('end').hidden=false;drawGraph();
+    const g0=G;let d=250;
+    $('endS').querySelectorAll('span').forEach((el,i)=>setTimeout(()=>{if(G!==g0)return;el.classList.add('in');if(i<stars){tone(660+i*220,.15,'triangle',.06);tone(1320+i*440,.2,'sine',.025)}else tone(220,.06,'triangle',.03)},d+=320));
+    $('endL').querySelectorAll('li').forEach(el=>setTimeout(()=>el.classList.add('in'),(d+=120)-200));
+    setTimeout(()=>{if(G!==g0)return;if(!gold){$('endG').textContent=extra.replace(/^ · /,'');return}
+      const t0=performance.now(),dur=700;const step=()=>{if(G!==g0)return;const k=Math.min(1,(performance.now()-t0)/dur),v=Math.round(gold*k*(2-k));
+        $('endG').textContent=`+${v} G`+(k>=1?extra:'');if(k<1){if(Math.random()<.5)tone(1200+v%7*60,.03,'square',.012);requestAnimationFrame(step)}else tone(1568,.18,'triangle',.05)};step()},d+150);
     $('bNext').hidden=!(win&&G.mode==='camp'&&G.stage<MAXST);
     $('bRetry').textContent=G.mode==='quick'?'새 지도':'다시';
-    $('end').hidden=false;
   },1500);
 }
 
+function drawGraph(){
+  const c=$('endC'),k=Math.min(2,devicePixelRatio||1),w=c.clientWidth||300,h=c.clientHeight||96;c.width=w*k;c.height=h*k;
+  const x=c.getContext('2d');x.scale(k,k);x.clearRect(0,0,w,h);
+  const H=G.hist.concat([G.players.map((p,i)=>G.bases.filter(b=>b.owner===i).length)]);if(H.length<2)return;
+  const n=H.length,tot=G.bases.length,P=G.players.length,X=i=>4+(w-8)*i/(n-1);
+  // stacked areas: player first at bottom, then others, neutral on top as the paper background
+  const acc=H.map(()=>0);
+  for(let p=0;p<P;p++){x.beginPath();for(let i=0;i<n;i++){const y=h-2-(h-4)*(acc[i]+H[i][p])/tot;i?x.lineTo(X(i),y):x.moveTo(X(i),y)}
+    for(let i=n-1;i>=0;i--)x.lineTo(X(i),h-2-(h-4)*acc[i]/tot);x.closePath();x.fillStyle=G.players[p].c.color;x.globalAlpha=p===0?1:.55;x.fill();
+    for(let i=0;i<n;i++)acc[i]+=H[i][p]}
+  x.globalAlpha=1;x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();for(let i=0;i<n;i++){const y=h-2-(h-4)*H[i][0]/tot;i?x.lineTo(X(i),y):x.moveTo(X(i),y)}x.stroke();
+  x.fillStyle='rgba(27,42,51,.7)';x.font='700 10px "Noto Sans KR",sans-serif';x.textAlign='left';x.fillText('영토 변화',6,12);x.textAlign='right';x.fillText(fmt(G.time),w-6,12);
+  if(G.sdAt!=null||G.time>=360){const sx=X(Math.min(n-1,180));x.strokeStyle='rgba(200,40,30,.6)';x.setLineDash([3,3]);x.beginPath();x.moveTo(sx,0);x.lineTo(sx,h);x.stroke();x.setLineDash([])}
+}
+function drawMenuArt(){
+  const c=$('menuArt');if(!c||!c.clientWidth)return;const k=Math.min(2,devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;c.width=w*k;c.height=h*k;
+  const x=c.getContext('2d');x.scale(k,k);const r=rng(20240601);
+  const gr=x.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#3b8db5');gr.addColorStop(1,'#25698c');x.fillStyle=gr;x.fillRect(0,0,w,h);
+  x.strokeStyle='rgba(255,255,255,.12)';x.lineWidth=1.5;for(let i=0;i<14;i++){const yy=r()*h,xx=r()*w;x.beginPath();x.moveTo(xx,yy);x.quadraticCurveTo(xx+6,yy-3,xx+12,yy);x.stroke()}
+  const cols=Object.values(COUNTRIES).map(c=>c.color),n=cols.length;
+  for(let i=0;i<n;i++){const cx=w*(i+.5)/n+(r()-.5)*14,cy=h*.55+(r()-.5)*16,rad=Math.min(w/n*.62,34);
+    x.fillStyle='#f2efe4';x.beginPath();for(let a=0;a<12;a++){const ang=a/12*6.283,rr2=rad*(1.05+(r()-.5)*.35);x.lineTo(cx+Math.cos(ang)*rr2,cy+Math.sin(ang)*rr2*.62)}x.closePath();x.fill();
+    x.fillStyle=cols[i];x.beginPath();for(let a=0;a<12;a++){const ang=a/12*6.283,rr2=rad*(.82+(r()-.5)*.25);x.lineTo(cx+Math.cos(ang)*rr2,cy+Math.sin(ang)*rr2*.6)}x.closePath();x.fill();
+    x.fillStyle='#fff';x.fillRect(cx-6,cy-8,12,9);x.fillStyle='#333';x.fillRect(cx-.75,cy-22,1.5,15);x.fillStyle=cols[i];x.beginPath();x.moveTo(cx,cy-22);x.lineTo(cx+10,cy-19);x.lineTo(cx,cy-16);x.fill();
+    x.strokeStyle='rgba(255,255,255,.5)';x.lineWidth=1;x.stroke()}
+  x.strokeStyle='rgba(255,255,255,.75)';x.setLineDash([2,5]);x.lineWidth=2;x.beginPath();x.moveTo(w*.5/n,h*.5);x.quadraticCurveTo(w*.3,h*.05,w*1.5/n+6,h*.45);x.stroke();x.setLineDash([]);
+}
 /* ---------- render ---------- */
 const dpr=()=>Math.min(window.devicePixelRatio||1,2);
 function star(x,y,r,c){ctx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr2=i%2?r*.45:r;ctx.lineTo(x+Math.cos(a)*rr2,y+Math.sin(a)*rr2)}ctx.closePath();ctx.fillStyle=c;ctx.fill();ctx.strokeStyle='#7a5a00';ctx.lineWidth=1;ctx.stroke()}
@@ -1158,6 +1206,7 @@ function toast(m,ms=1800){const el=$('toast');el.textContent=m;el.classList.add(
 function showHUD(v){$('hud').hidden=!v;$('bottom').hidden=!v}
 let selStage=Math.min(prog.unlocked,MAXST),tab='op',mode='camp',qAI=2,qDf=1;
 function buildMenu(){
+  requestAnimationFrame(drawMenuArt);
   fixProg();
   $('gold').textContent=prog.gold+' G';
   document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
