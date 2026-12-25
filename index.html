@@ -24,9 +24,9 @@ button:disabled{opacity:.45;cursor:default}
 #bAuto.on{background:rgba(40,130,80,.88);border-color:#9ff0b8}
 #pop .rl{background:#2f6d8a;color:#fff}#pop .rl.on{background:#c0392b}
 #bottom{position:fixed;bottom:12px;left:0;right:0;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:0 8px;z-index:5;pointer-events:none}
-#skb{display:flex;gap:8px}
+#skb{display:flex;gap:6px}
 #bRatio{pointer-events:auto;font-size:15px;padding:0 12px}
-.sk{pointer-events:auto;position:relative;overflow:hidden;background:rgba(20,40,52,.85);color:#fff;border:2px solid rgba(255,255,255,.25);min-width:72px;padding:0 10px;font-size:14px}
+.sk{pointer-events:auto;position:relative;overflow:hidden;background:rgba(20,40,52,.85);color:#fff;border:2px solid rgba(255,255,255,.25);width:58px;min-width:0;height:54px;padding:0;font-size:14px}
 .sk i{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(0,0,0,.55);pointer-events:none}
 .sk span{position:relative}
 .sk.rdy{border-color:var(--acc)}
@@ -134,6 +134,17 @@ details ul{margin:6px 0 0;padding-left:20px}
 
 
 
+
+/* compact control bar: one row, icon + small label */
+#bottom{flex-wrap:nowrap;gap:6px;bottom:max(8px,env(safe-area-inset-bottom))}
+#bAuto,#bRatio,.sk{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:54px;min-height:0;border-radius:14px;line-height:1}
+#bAuto{width:58px;padding:0}#bRatio{width:66px;padding:0}
+#bAuto .bi,.sk .bi{font-size:20px;line-height:1;position:relative;z-index:1}
+#bRatio b{font-size:19px;color:var(--acc);position:relative;z-index:1}
+#bAuto small,#bRatio small,.sk small{font-size:10.5px;font-weight:700;opacity:.85;position:relative;z-index:1;white-space:nowrap}
+.sk .cdn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 20px/1 "Noto Sans KR";z-index:2;padding-bottom:12px}
+.sk:not(.rdy) .bi{opacity:.25}
+#bottom button{backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 /* ---- nation / modes screens, settings, button feel ---- */
 .scr{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;background:#1d4f6d;color:#fff}
 .scr[hidden]{display:none}
@@ -310,7 +321,7 @@ details ul{margin:6px 0 0;padding-left:20px}
   <button id="bSpeed" aria-label="게임 속도">1x</button>
   <button id="bMenu" aria-label="일시정지">II</button>
 </div>
-<div id="bottom" hidden><button id="bAuto" aria-label="자동 방어">🛡 자동</button><button id="bRatio">병력 <b>50%</b></button><div id="skb"></div></div>
+<div id="bottom" hidden><button id="bAuto" aria-label="자동 방어"><span class="bi">🛡</span><small>자동</small></button><button id="bRatio" aria-label="보내는 병력 비율"><b>50%</b><small>병력</small></button><div id="skb"></div></div>
 <div id="pop" hidden></div>
 <div id="toast"></div>
 <div id="tip" hidden></div>
@@ -662,7 +673,7 @@ function newGame(stage,opt={}){
   const portrait=innerHeight>=innerWidth*0.9;
   const W=portrait?600:1000,H=portrait?1000:640;
   const R=rng(opt.seed??({13:5550123})[stage]??stage*7919+13);
-  const tut=mode==='tut',demo=mode==='demo';tipHide();if(G)G.adj=null;
+  const tut=mode==='tut',demo=mode==='demo';tipHide();if(G){G.adj=null;G.cb=null}
   const nAI=tut?1:opt.nAI??Math.min(1+Math.floor((stage-1)/3),4);
   const nB=tut?TUT_LAYOUT.length:Math.min(8+stage+nAI,22);
   const top=portrait?120:100,bot=H-(portrait?110:80);
@@ -1310,6 +1321,12 @@ const capOf=b=>CAP[b.lvl-1]+(b.tp==='hq'?(b.owner===0&&G.cmd==='wall'?40:20):0);
 const prodOf=(b,bon)=>RATE[b.lvl-1]*TYPES[b.tp].p*(1+(bon||0));
 /* ---------- AI ---------- */
 /* bases whose territories touch on land, or face each other across a short strait */
+/* world-space box around everything worth seeing: land plus base badges */
+function contentBox(){const {gw,gh,land,g,bases}=G;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(let y=0;y<gh;y++)for(let x=0;x<gw;x++)if(land[y*gw+x]){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  x0*=g;y0*=g;x1=(x1+1)*g;y1=(y1+1)*g;
+  for(const b of bases){x0=Math.min(x0,b.x-30);x1=Math.max(x1,b.x+34);y0=Math.min(y0,b.y-52);y1=Math.max(y1,b.y+32)}
+  return{x0:Math.max(0,x0-6),y0:Math.max(0,y0-6),x1:Math.min(G.W,x1+6),y1:Math.min(G.H,y1+6)}}
 function calcAdj(){const {gw,gh,land,near,bases}=G,A=bases.map(()=>new Set());
   for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){const i=y*gw+x;if(!land[i])continue;const a=near[i];
     if(x<gw-1&&land[i+1]&&near[i+1]!==a){A[a].add(near[i+1]);A[near[i+1]].add(a)}
@@ -1747,7 +1764,10 @@ function render(){
   ctx.fillStyle='#2b7aa1';ctx.fillRect(0,0,cw,ch);
   if(!G)return;
   const {W,H}=G;
-  G.sc=Math.min(cw/W,ch/H);G.ox=(cw-W*G.sc)/2;G.oy=(ch-H*G.sc)/2;
+  {const cb=G.cb||(G.cb=contentBox()),play=!G.demo&&!$('bottom').hidden;
+    const top=play?(innerWidth<560?64:56):6,bb=play?Math.max(top+120,($('bottom').getBoundingClientRect().top||ch)-6):ch-6,side=6;
+    const bw=cb.x1-cb.x0,bh=cb.y1-cb.y0,aw=cw-side*2,ah=bb-top;
+    G.sc=Math.min(aw/bw,ah/bh,1.7);G.ox=side+(aw-bw*G.sc)/2-cb.x0*G.sc;G.oy=top+(ah-bh*G.sc)/2-cb.y0*G.sc}
   const shk=prog.shake===false?0:G.shake,sx=(Math.random()-.5)*shk,sy=(Math.random()-.5)*shk;
   const z=G.cam.z,zs=G.sc*z;
   ctx.setTransform(k*zs,0,0,k*zs,k*(G.ox+sx+G.sc*G.cam.x*(1-z)),k*(G.oy+sy+G.sc*G.cam.y*(1-z)));
@@ -2056,12 +2076,13 @@ $('bMenu').onclick=pauseGame;
 $('bAuto').onclick=()=>{if(!G)return;G.autoDef=!G.autoDef;prog.autoDef=G.autoDef;save();updAuto();toast(G.autoDef?'자동 방어 켬':'자동 방어 끔',1200)};
 function updAuto(){$('bAuto').classList.toggle('on',!!(G&&G.autoDef))}
 $('bSpeed').onclick=()=>{if(!G)return;G.speed=G.speed===1?2:G.speed===2?.5:1;$('bSpeed').textContent=G.speed+'x';$('bSpeed').classList.toggle('slow',G.speed<1);tone(G.speed>1?880:G.speed<1?330:550,.06,'triangle',.04)};
-const setRatio=()=>{if(G)G.ratioUsed=true;ratio=ratio===.5?1:.5;$('bRatio').innerHTML=`병력 <b>${ratio*100}%</b>`};
+const setRatio=()=>{if(G)G.ratioUsed=true;ratio=ratio===.5?1:.5;$('bRatio').innerHTML=`<b>${ratio*100}%</b><small>병력</small>`};
 $('bRatio').onclick=setRatio;
 $('bRetry').onclick=()=>{$('end').hidden=true;const c=G.cfg;newGame(c.stage,c.opt.mode==='quick'?Object.assign({},c.opt,{seed:(Math.random()*1e9)|0}):c.opt)};
 $('bNext').onclick=()=>{$('end').hidden=true;selStage=Math.min(MAXST,G.stage+1);newGame(selStage)};
 $('bEndMenu').onclick=()=>{selStage=Math.min(prog.unlocked,MAXST);showHUD(false);G=null;showTitle()};
-function buildSkb(){$('skb').innerHTML=G.sk.map((s,i)=>`<button class="sk" data-i="${i}" aria-label="${SKILLS[s.id].n} (키 ${i+1})"><i></i><span>${SKILLS[s.id].n}</span></button>`).join('');updSkb()}
+const SKIC={bomb:'💥',shield:'🛡',rush:'⚡',mob:'⚒',defect:'🔄'};
+function buildSkb(){$('skb').innerHTML=G.sk.map((s,i)=>`<button class="sk" data-i="${i}" aria-label="${SKILLS[s.id].n} (키 ${i+1})"><i></i><span class="bi">${SKIC[s.id]||'★'}</span><small>${SKILLS[s.id].n}</small><span class="cdn"></span></button>`).join('');updSkb()}
 function pressSkill(i){
   if(!G||G.over||G.paused)return;const s=G.sk[i];if(!s)return;
   if(G.aim===s.id){G.aim=null;updSkb();return}
@@ -2074,7 +2095,7 @@ function pressSkill(i){
 function updSkb(){if(!G)return;const els=$('skb').children;
   G.sk.forEach((s,i)=>{const el=els[i];if(!el)return;el.firstChild.style.height=(s.cd>0?s.cd/s.max*100:0)+'%';
     el.classList.toggle('rdy',s.cd<=0);el.classList.toggle('on',G.aim===s.id);
-    el.lastChild.textContent=SKILLS[s.id].n+(s.cd>0?' '+Math.ceil(s.cd):'')})}
+    el.lastChild.textContent=s.cd>0?Math.ceil(s.cd):''})}
 setInterval(updSkb,150);
 $('skb').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)pressSkill(+b.dataset.i)});
 addEventListener('keydown',e=>{
