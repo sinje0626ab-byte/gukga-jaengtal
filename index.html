@@ -498,7 +498,7 @@ const TYPES={
   air:{n:'공항',d:'비행기로 출격: 빠르고 바다·산을 무시',p:.6,cost:25},
   port:{n:'항구',d:'상륙정으로 출격: 바다에서도 빠름',p:.8,cost:15},
   dep:{n:'보급창',d:'내 모든 기지 생산 +15% (최대 +45%)',p:.5,cost:20},
-  hq:{n:'수도',d:'받는 피해 절반 · 함락되면 나라가 무너짐',p:1.3,cost:0},
+  hq:{n:'수도',d:'받는 피해 절반 · 생산 1.5배 · 함락되면 나라가 무너짐',p:1.5,cost:0},
 };
 const KS=['bar','tur','air','port','dep'];
 const SPEED=62,MAXST=15;
@@ -919,6 +919,7 @@ const TIPDEF={
   eshield:{ic:'🛡',t:'적의 보호막',d:'보호막이 켜진 동안엔 공격이 안 먹혀. 꺼진 다음 쳐.',help:'skill'},
   lost:{ic:'🏳',t:'기지를 뺏겼어',d:'방금 뺏긴 기지는 병력이 얼마 없어. 바로 되찾을 기회야.',help:'drag'},
   many:{ic:'🛡',t:'기지가 많아졌어',d:'🛡 자동을 켜면 공격받는 기지를 알아서 지켜. 기지를 탭해서 집결지도 찍어 봐.',help:'rally',el:'bAuto'},
+  guard:{ic:'🛡',t:'수도 호위 기지',d:'수도 바로 옆 기지 하나는 수도가 지켜줘. 생산 +20%, 받는 피해 -15%. 바다 건너거나 내 땅이 끊기면 못 받아.',help:'hq'},
   upg:{ic:'▲',t:'기지 강화',d:'병력이 넉넉한 기지를 탭하면 업그레이드해서 더 많이, 더 빨리 모을 수 있어.',help:'build'}};
 let tipCur=null,tipTimer=0;
 const tipsOn=()=>!prog.tipsOff;
@@ -938,6 +939,7 @@ function tipCheck(){
   if(!tipOk('_'))return;const seen=prog.tips||{},st=G.mode==='camp'?G.stage:9;
   const hq=mine.find(b=>b.tp==='hq'&&b.danger);if(hq&&!seen.hq)return tipShow('hq',hq);
   const dg=mine.find(b=>b.danger&&b.tp!=='hq');if(dg&&!seen.danger)return tipShow('danger',dg);
+  const gd=mine.find(b=>b.guard);if(gd&&!seen.guard&&G.time>12)return tipShow('guard',gd);
   const fl=mine.find(b=>b.fullT>=6);if(fl&&!seen.full)return tipShow('full',fl);
   if(!seen.ratio&&st>=2&&G.time>50&&!G.ratioUsed&&G.st.sent>=40)return tipShow('ratio');
   if(!seen.skill&&G.sk.length&&G.time>45&&!G.skUsed&&G.sk.some(s=>s.cd<=0))return tipShow('skill');
@@ -953,7 +955,7 @@ const HELP=[
  {id:'multi',t:'여러 기지 한꺼번에',d:'끄는 도중 다른 내 기지 위를 지나가면 그 기지 병력도 같이 출발해.'},
  {id:'ratio',t:'보내는 양',d:'아래 병력 버튼으로 50% / 100%를 바꿔. PC에선 스페이스 키.'},
  {id:'gauge',t:'기지 게이지',d:'기지 아래 막대는 최대 병력 대비 지금 병력이야.\n꽉 찬 기지는 노랗게 반짝이고 더 안 늘어나니까 보내서 써.'},
- {id:'hq',t:'수도',d:'별이 붙은 기지가 수도야. 받는 피해가 절반이야.\n수도를 뺏기면 그 나라는 무너져. 내 수도를 잃으면 패배.\n처음 60초 동안은 아무도 수도를 노리지 않아.'},
+ {id:'hq',t:'수도와 호위 기지',d:'별이 붙은 기지가 수도야. 생산이 1.5배 빠르고 받는 피해가 절반이야.\n수도에서 가장 가까운 내 기지 하나는 호위 기지(🛡★)가 돼: 생산 +20%, 받는 피해 -15%.\n바다 건너편이나 내 땅이 끊긴 월경지는 호위 기지가 될 수 없어.\n총력전(6분)이 되면 수도 생산 보너스와 호위 효과는 꺼져.\n수도를 뺏기면 그 나라는 무너져. 내 수도를 잃으면 패배.\n처음 60초 동안은 아무도 수도를 노리지 않아.'},
  {id:'build',t:'건물과 강화',d:'포탑: 근처를 지나는 적 병사를 쏴\n공항: 빠른 비행기, 바다·산 무시\n항구: 바다에서도 빠른 상륙정\n보급창: 내 모든 기지 생산 +15%\n내 기지를 탭하면 병력을 써서 업그레이드하거나 건물을 바꿀 수 있어.'},
  {id:'sea',t:'지형',d:'걸어가는 병사는 바다와 산에서 느려져. 바다 건너편은 항구·공항으로.'},
  {id:'skill',t:'스킬',d:'아래 스킬 버튼(PC는 1·2·3 키)을 누르고 대상 기지를 탭해.\n스킬과 지휘관은 부대에서 골라.\n적도 5스테이지부터 폭격, 8스테이지부터 수도 보호막을 써.'},
@@ -961,7 +963,7 @@ const HELP=[
  {id:'speed',t:'속도',d:'오른쪽 위 버튼으로 1x → 2x → 0.5x.\n복잡할 땐 0.5x로 천천히 처리해. ESC는 일시정지.'},
  {id:'traits',t:'나라별 성향',d:'추모공화국 불굴 · 한국 전략가 · 일본 기습 전술 · 러시아 거침없는 진격 · 미국 신중한 계산 · 중국 대륙의 야망.\n성격(돌격형 등)은 판마다 바뀌고 성향은 나라마다 고정이야.'},
  {id:'revenge',t:'복수',d:'많이 때린 나라일수록 너를 노리고 반격해 와. 시간이 지나면 잊어.'},
- {id:'sd',t:'총력전과 항복',d:'6분이 지나면 수도의 피해 감소가 사라져.\n8분 이후 기지 75%를 가진 나라가 나오면 나머지는 항복해.'},
+ {id:'sd',t:'총력전과 항복',d:'6분이 지나면 수도의 피해 감소, 수도 생산 보너스, 호위 기지 효과가 사라져.\n8분 이후 기지 75%를 가진 나라가 나오면 나머지는 항복해.'},
  {id:'stars',t:'별 3개',d:'승리 · 목표 시간 안에 승리 · 기지를 하나도 안 뺏기고 승리.'}];
 function buildHelp(){const c=$('hcar');if(c.childElementCount)return;
   c.innerHTML=HELP.map((h,i)=>`<div class="hc" data-h="${h.id}"><canvas class="lart" data-big="1" data-k="${h.id}"></canvas><div class="hn">${i+1} / ${HELP.length}</div><b>${h.t}</b><p>${h.d}</p></div>`).join('');
@@ -1033,8 +1035,9 @@ function lessonArt(c,t){
   else if(k==='gauge'){land(60,46,46,30);const p=cyc(4),f=Math.min(1,p*1.6);base(60,50,me,Math.round(f*40),null,1.35);
     rr(42,64,36,5,2.5);x.fillStyle='#2b3034';x.fill();rr(42,64,36*f,5,2.5);x.fillStyle=f>=1?'#ffd24a':me;x.fill();
     if(f>=1)for(let i=0;i<3;i++){const a=t*3+i*2.1;lbl('✦',60+Math.cos(a)*22,42+Math.sin(a)*14,'#ffe36b',9)}}
-  else if(k==='hq'){land(60,46,56,32);base(70,52,me,30,'hq',1.35);stream(8,20,64,42,E,(t*.8)%1,5);
-    if(Math.sin(t*5)>0)lbl('피해 ½',90,22,'#c8372d',9)}
+  else if(k==='hq'){land(60,46,56,32);x.strokeStyle=me;x.globalAlpha=.6;x.lineWidth=2;x.setLineDash([2,4]);x.lineDashOffset=-t*10;x.beginPath();x.moveTo(78,56);x.lineTo(38,44);x.stroke();x.setLineDash([]);x.globalAlpha=1;
+    base(80,54,me,30,'hq',1.3);base(36,46,me,18);lbl('🛡',22,52,'#fff',9);stream(4,14,32,38,E,(t*.8)%1,4);
+    lbl(Math.sin(t*3)>0?'생산 1.5배':'호위 +20%',82,20,'#13202b',8)}
   else if(k==='build'){land(60,46,58,34);const tps=[['tur','포탑'],['air','공항'],['port','항구'],['dep','보급창']];
     tps.forEach(([tp,n],i)=>{const bx=17+i*29,by=46+Math.sin(t*2+i)*1.5;base(bx,by,me,null,tp,1.05);lbl(n,bx,by+15,'#13202b',7.5)})}
   else if(k==='speed'){land(60,46,56,30);const sp=[1,2,.5][Math.floor(t/1.6)%3];stream(14,50,106,50,me,(t*.5*sp)%1,6);
@@ -1221,7 +1224,7 @@ function playerAssist(){
   const threat=b=>{const r=inc.get(b);return r&&r.e>0};
   if(G.autoDef){
     for(const b of mine){const r=inc.get(b);if(!r||!r.e)continue;
-      const gap=Math.ceil(r.e*(b.tp==='hq'&&!G.sd?.6:1)-(b.count+r.f)+3);if(gap<=0)continue;
+      const gap=Math.ceil(r.e*(b.tp==='hq'&&!G.sd?.6:b.guard&&!G.sd?GUARD_D:1)-(b.count+r.f)+3);if(gap<=0)continue;
       const hs=mine.filter(x=>x!==b&&!threat(x)&&x.count>=6).sort((a,c)=>dist(a,b)-dist(c,b));
       let need=gap+2;for(const h of hs.slice(0,3)){const n=Math.min(need,Math.floor(h.count-3));if(n<1)continue;send(h,b,n);r.f+=n;need-=n;if(need<=0)break}
     }
@@ -1238,7 +1241,7 @@ function anger(v,a,amt){
 function hit(b,o){
   if(b.owner===o){b.count+=1;return}
   if(b.shield>0){G.parts.push({x:b.x+(Math.random()-.5)*40,y:b.y-10+(Math.random()-.5)*40,vx:0,vy:-20,life:.5,col:'#bfefff'});return}
-  b.count-=b.tp==='hq'&&!G.sd?.6:1;b.bump=1;b.hitT=1;
+  b.count-=b.tp==='hq'&&!G.sd?.6:b.guard&&!G.sd?GUARD_D:1;b.bump=1;b.hitT=1;
   if(Math.random()<.45){const col=colOf(o),a=Math.random()*6.28;G.parts.push({x:b.x+Math.cos(a)*10,y:b.y-6+Math.sin(a)*8,vx:Math.cos(a)*70,vy:Math.sin(a)*70-30,life:.45,col,sz:3},{x:b.x,y:b.y-6,vx:(Math.random()-.5)*50,vy:-60-Math.random()*40,life:.35,col:'#fff3b0',sz:2.5})}
   if(b.owner>=0)anger(b.owner,o,b.tp==='hq'?1.1:.55);
   if(b.count<0){
@@ -1357,7 +1360,7 @@ function aiThink(pi){
     const avail=ss.reduce((s,x)=>s+x.a,0),d=ss[0].d;
     const r=inc.get(t)||{m:0,f:0,o:0};
     const grow=t.owner>=0?prodOf(t)*(d/SPEED):0;
-    const need=(t.count+grow+r.f-r.o*0.5)*(t.tp==='hq'&&!G.sd?1.7:1)+(t.tp==='tur'?4+t.lvl*3:0)-r.m+margin-(t.owner>=0?P.gr[t.owner]/25:0);
+    const need=(t.count+grow+r.f-r.o*0.5)*(t.tp==='hq'&&!G.sd?1.7:t.guard&&!G.sd?1.25:1)+(t.tp==='tur'?4+t.lvl*3:0)-r.m+margin-(t.owner>=0?P.gr[t.owner]/25:0);
     const need2=tr==='us'?need*1.1:need;
     if(need<=0||avail<need2)continue;
     let val=t.owner<0?1.3:1;
@@ -1386,8 +1389,23 @@ function aiThink(pi){
 }
 
 /* ---------- simulation ---------- */
+/* capital guard: the one own base nearest the capital, reachable through own land (no sea, no exclave) */
+const GUARD_P=1.2,GUARD_D=.85;
+function calcGuard(){
+  const sig=G.bases.map(b=>b.owner+(b.tp==='hq'?'h':'')).join(',');if(sig===G.guardSig)return;G.guardSig=sig;
+  const {gw,gh,land,near,bases,g}=G;for(const b of bases)b.guard=false;G.guards=[];
+  for(const hq of bases){if(hq.tp!=='hq'||hq.owner<0)continue;const o=hq.owner;
+    const seen=new Uint8Array(gw*gh),st=[],ci=c=>{const x=Math.min(gw-1,Math.max(0,(c.x/g)|0)),y=Math.min(gh-1,Math.max(0,(c.y/g)|0));return y*gw+x};
+    const ok=i=>land[i]&&bases[near[i]].owner===o;const s0=ci(hq);if(!ok(s0))continue;seen[s0]=1;st.push(s0);
+    const reach=new Set();
+    while(st.length){const i=st.pop();reach.add(near[i]);const x=i%gw,y=(i/gw)|0;
+      for(const j of[x>0?i-1:-1,x<gw-1?i+1:-1,y>0?i-gw:-1,y<gh-1?i+gw:-1])if(j>=0&&!seen[j]&&ok(j)){seen[j]=1;st.push(j)}}
+    let best=null,bd=1e9;for(const b of bases){if(b===hq||b.owner!==o||!reach.has(b.i))continue;const d=dist(b,hq);if(d<bd){bd=d;best=b}}
+    if(best){best.guard=true;G.guards.push([hq,best])}}
+}
 function sim(dt){
   G.time+=dt;
+  calcGuard();
   const bon=G.players.map(()=>0);
   for(const b of G.bases)if(b.owner>=0&&b.tp==='dep'){const sup=b.owner===0&&G.cmd==='supply';bon[b.owner]=Math.min(sup?.75:.45,bon[b.owner]+(sup?.25:.15))}
   for(const s of G.sk)s.cd=Math.max(0,s.cd-dt);
@@ -1396,7 +1414,7 @@ function sim(dt){
     for(let j=0;j<p.gr.length;j++)if(p.gr[j])p.gr[j]*=Math.exp(-dt/110)}});
   for(const b of G.bases){
     if(b.owner>=0){
-      const cap=capOf(b),r=prodOf(b,bon[b.owner])*G.prodMul*(b.owner===0?G.pmul:G.aiProd)*(G.mob[b.owner]>0?3:1);
+      const cap=capOf(b),r=prodOf(b,bon[b.owner])*(G.sd?(b.tp==='hq'?1.3/1.5:1):b.guard?GUARD_P:1)*G.prodMul*(b.owner===0?G.pmul:G.aiProd)*(G.mob[b.owner]>0?3:1);
       if(b.count<cap)b.count=Math.min(cap,b.count+r*dt);else if(b.count>cap)b.count=Math.max(cap,b.count-3*dt);
     }
     if(b.shield>0)b.shield=Math.max(0,b.shield-dt);
@@ -1456,7 +1474,7 @@ function sim(dt){
     if(!G.sd&&G.time>=360){G.sd=true;banner('총력전','이제 수도도 일반 기지처럼 피해를 받는다','#e0453a',3);SFX.sd();G.shake=Math.max(G.shake,6)}
     {const im=new Map();for(const u of G.units)if(u.o!==0&&u.t.owner===0)im.set(u.t,(im.get(u.t)||0)+1);
       for(const b of G.bases)if(b.owner!==0)for(const q of b.q)if(q.t.owner===0)im.set(q.t,(im.get(q.t)||0)+q.n);
-      for(const b of G.bases){if(b.owner!==0){b.inc=0;b.danger=false;continue}const n=im.get(b)||0;b.inc=n;b.danger=n*(b.tp==='hq'&&!G.sd?.6:1)>b.count}
+      for(const b of G.bases){if(b.owner!==0){b.inc=0;b.danger=false;continue}const n=im.get(b)||0;b.inc=n;b.danger=n*(b.tp==='hq'&&!G.sd?.6:b.guard&&!G.sd?GUARD_D:1)>b.count}
       const hq=G.bases.find(b=>b.owner===0&&b.tp==='hq');
       if(hq){
         if(hq.danger&&G.time-(G.warnT||-99)>8){G.warnT=G.time;toast('수도 위험! 병력을 보내 막으세요',2200);tone(880,.12,'square',.04);tone(660,.12,'square',.04,0,.14)}}}
@@ -1646,6 +1664,8 @@ function drawBase0(b,hl){
   if(b.rally&&b.owner===0){const fx=x-20,fy=y-40,w=Math.sin(performance.now()/260)*2;
     ctx.strokeStyle='#3a2a10';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(fx,fy+30);ctx.lineTo(fx,fy);ctx.stroke();
     ctx.beginPath();ctx.moveTo(fx,fy);ctx.quadraticCurveTo(fx+9,fy+2+w,fx+18,fy+6);ctx.lineTo(fx,fy+13);ctx.closePath();ctx.fillStyle='#ffd24a';ctx.fill();ctx.strokeStyle='#7a5a00';ctx.lineWidth=1;ctx.stroke()}
+  if(b.guard){const sx=x-26,sy=y+23;ctx.save();ctx.translate(sx,sy);ctx.scale(1.35,1.35);ctx.translate(-sx,-sy);ctx.fillStyle=col;ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(sx,sy-7);ctx.lineTo(sx+6,sy-5);ctx.lineTo(sx+5.5,sy+2);ctx.quadraticCurveTo(sx+4,sy+6,sx,sy+8);ctx.quadraticCurveTo(sx-4,sy+6,sx-5.5,sy+2);ctx.lineTo(sx-6,sy-5);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='#fff';ctx.font='bold 7px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('★',sx,sy);ctx.restore()}
   {const cap=capOf(b),f=Math.min(1,b.count/cap),gx=x-17,gy=y+21,gw2=34;
     rr(gx-1,gy-1,gw2+2,8,3.5);ctx.fillStyle='rgba(15,25,32,.8)';ctx.fill();
     if(f>0){rr(gx,gy,Math.max(3,gw2*f),6,3);ctx.fillStyle=b.count>=cap?'#ffd24a':(b.owner<0?'#d8d6cc':sh(col,1.25));ctx.fill()}
@@ -1736,6 +1756,11 @@ function render(){
   const hl=new Set(drag?drag.sel:[]);if(popBase)hl.add(popBase);
   if(G.aim){const ph=(performance.now()/400)%1;ctx.strokeStyle='#ffcf3f';ctx.lineWidth=3;ctx.setLineDash([6,5]);
     for(const b of G.bases)if(canTarget(G.aim,b)){circ(b.x,b.y-6,26+ph*8);ctx.stroke()}ctx.setLineDash([])}
+  if(G.guards)for(const [hq,gd] of G.guards){const col=colOf(hq.owner),T=performance.now()/1000;
+    ctx.save();ctx.lineCap='round';ctx.beginPath();ctx.moveTo(hq.x,hq.y+4);ctx.lineTo(gd.x,gd.y+4);
+    ctx.strokeStyle=sh(col,.55);ctx.globalAlpha=.55;ctx.lineWidth=6;ctx.stroke();
+    ctx.strokeStyle='#fff';ctx.globalAlpha=.9;ctx.lineWidth=2.5;ctx.setLineDash([2,8]);ctx.lineDashOffset=-T*16;ctx.stroke();ctx.setLineDash([]);
+    ctx.globalAlpha=.35;ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(gd.x,gd.y+9,27,10,0,0,7);ctx.fill();ctx.restore()}
   for(const b of [...G.bases].sort((a,c)=>a.y-c.y))drawBase(b,hl.has(b));
   tipDraw();
   ctx.font='800 11px "Noto Sans KR",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
