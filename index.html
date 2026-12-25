@@ -133,6 +133,60 @@ details ul{margin:6px 0 0;padding-left:20px}
 
 
 
+
+/* ---- nation / modes screens, settings, button feel ---- */
+.scr{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;background:#1d4f6d;color:#fff}
+.scr[hidden]{display:none}
+.sbody{flex:1;overflow-y:auto;padding:14px 14px max(16px,env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+.sin{max-width:520px;margin:0 auto}
+#nation{transition:background .35s}
+.npv{text-align:center;padding:10px 0 6px}
+.npv img{width:min(220px,58vw);aspect-ratio:3/2;border-radius:8px;box-shadow:0 0 0 4px #fff,0 10px 0 rgba(0,0,0,.25),0 18px 30px rgba(0,0,0,.35);animation:fwave 2.6s ease-in-out infinite;transform-origin:left center}
+.npv h2{font:400 44px/1 "Black Han Sans",sans-serif;margin:22px 0 8px;letter-spacing:2px;text-shadow:0 4px 0 rgba(0,0,0,.3)}
+.npv .tp{display:inline-block;background:rgba(0,0,0,.3);border-radius:999px;padding:4px 14px;font-weight:900;font-size:14px;color:#ffe36b}
+.npv p{font-size:13.5px;line-height:1.5;color:rgba(255,255,255,.85);margin:10px auto 0;max-width:340px}
+.npv p small{display:block;font-size:11.5px;color:rgba(255,255,255,.6);margin-bottom:2px;font-weight:900;letter-spacing:1px}
+.ngrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:18px}
+.ngrid button{background:rgba(0,0,0,.28);border:3px solid transparent;border-radius:14px;color:#fff;padding:9px 4px 7px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:14px;min-height:0;transition:transform .08s}
+.ngrid button img{width:54px;height:36px;border-radius:3px;box-shadow:0 0 0 2px rgba(255,255,255,.8)}
+.ngrid button.on{border-color:#ffd23a;background:rgba(0,0,0,.45)}
+.ngrid button.mine::after{content:"출전 중";font-size:10.5px;color:#ffd23a;font-weight:900;margin-top:-3px}
+.mcard{display:block;width:100%;text-align:left;background:#fffdf5;color:var(--ink);border-radius:20px;padding:0;margin-bottom:14px;border:3px solid #13202b;box-shadow:0 6px 0 #13202b,0 12px 22px rgba(0,0,0,.3);overflow:hidden;position:relative;min-height:0;font-weight:400}
+.mcard .mh2{display:flex;align-items:center;gap:12px;padding:14px 14px 12px}
+.mcard .mic{flex:none;width:58px;height:58px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:30px;border:3px solid #13202b;box-shadow:0 3px 0 #13202b}
+.mcard b{display:block;font:400 24px/1.1 "Black Han Sans",sans-serif}
+.mcard small{display:block;font-size:13px;color:#5a6a73;margin-top:3px}
+.mcard .mx{padding:0 14px 14px}
+.mcard .chev{margin-left:auto;font-size:28px;color:#13202b;transition:transform .2s;line-height:1}.mcard .chev.dn{transform:rotate(90deg)}
+.mic svg{width:34px;height:34px;color:#13202b}
+.mcard.lock{filter:grayscale(.9);opacity:.75}
+.mcard.lock .chev{font-size:18px}
+.mcard .new{position:absolute;top:10px;right:12px;background:#e0453a;color:#fff;font-size:11px;font-weight:900;border-radius:999px;padding:2px 8px}
+.seg2{display:flex;background:#efebe0;border-radius:12px;padding:3px;gap:3px;margin:6px 0 10px}
+.seg2 button{flex:1;min-height:38px;padding:0;background:transparent;color:var(--ink);font-size:14px;border-radius:9px}
+.seg2 button.on{background:#13202b;color:#fff}
+.mlab{font-size:12px;font-weight:900;color:#5a6a73;letter-spacing:1px}
+.mcard .go{min-height:56px;font-size:26px;animation:none;margin-top:4px}
+.mods2 div{font-size:13.5px;margin:3px 0}.mods2 b{display:inline;font:900 14px "Noto Sans KR"}
+.wk2{display:flex;gap:5px;margin:10px 0 8px}.wk2 div{flex:1;text-align:center;font-size:11px;color:#5a6a73}.wk2 i{display:block;height:26px;border-radius:8px;background:#efebe0;margin-bottom:2px;font-style:normal;line-height:26px;font-weight:900;color:#fff}.wk2 i.w{background:#2e9e5b}
+/* settings */
+#shSet h3{font-size:12px;letter-spacing:1px;color:#6a7a83;margin:14px 0 6px}
+#shSet h3:first-child{margin-top:0}
+.setr{display:flex;align-items:center;gap:10px;min-height:46px;border-bottom:1px solid #ece6d6}
+.setr>span{flex:1;font-weight:700;font-size:15px}
+.setr .seg2{margin:0;flex:0 0 210px}
+.tg{width:58px;min-height:32px;height:32px;padding:0;border-radius:999px;background:#cfd3cf;position:relative;transition:background .2s}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+.tg.on{background:#2e9e5b}.tg.on::after{transform:translateX(26px)}
+#bReset{background:#fbe3e0;color:#b3261e}#bReset.arm{background:#c8372d;color:#fff}
+/* button feel */
+.big,.ghost,.it,.stg,.ngrid button,.seg2 button,.tstage,#tip .tb button,.hnav button,.back,.opt2{transition:transform .07s,filter .07s}
+.big,.ghost{box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.big:active,.ghost:active,.it:active,.stg:active,.ngrid button:active,.tstage:active,.back:active,.opt2:active,.hnav button:active,#tip .tb button:active{transform:translateY(3px) scale(.98);box-shadow:0 1px 0 rgba(0,0,0,.18);filter:brightness(.95)}
+.mcard:active{transform:translateY(4px);box-shadow:0 2px 0 #13202b}
+.seg2 button:active{transform:scale(.95)}
+.cmdr{cursor:pointer;transition:transform .07s}.cmdr:active{transform:scale(.97)}
+.cmdr .chg{font-size:11px;color:rgba(255,255,255,.6);margin-left:4px}
 /* ---- contextual tips + help cards ---- */
 #tip{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:7;width:min(400px,calc(100vw - 20px));background:#fffdf5;color:var(--ink);border-radius:16px;border:3px solid #13202b;
   box-shadow:0 5px 0 #13202b,0 10px 20px rgba(0,0,0,.35);padding:10px 12px;display:flex;gap:10px;align-items:flex-start;animation:tipIn .35s cubic-bezier(.2,1.5,.4,1)}
@@ -205,7 +259,7 @@ details ul{margin:6px 0 0;padding-left:20px}
   background:radial-gradient(ellipse at 50% 40%,rgba(6,18,28,.05),rgba(6,18,28,.6) 80%),linear-gradient(180deg,rgba(6,18,28,.6),rgba(6,18,28,0) 26%,rgba(6,18,28,0) 55%,rgba(6,18,28,.85))}
 #title[hidden]{display:none}
 .tbar{width:100%;max-width:520px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.cmdr{display:flex;align-items:center;gap:9px;background:rgba(10,22,32,.78);border:2px solid rgba(255,255,255,.16);border-radius:14px;padding:5px 12px 5px 6px;min-width:0}
+.cmdr{color:#fff;font:inherit;min-height:0;display:flex;align-items:center;gap:9px;background:rgba(10,22,32,.78);border:2px solid rgba(255,255,255,.16);border-radius:14px;padding:5px 12px 5px 6px;min-width:0}
 .tflag{width:44px;height:29px;border-radius:4px;box-shadow:0 0 0 2px #fff,0 3px 6px rgba(0,0,0,.4);transform-origin:left center;animation:fwave 2.6s ease-in-out infinite;flex:none}
 @keyframes fwave{50%{transform:skewY(-5deg) scaleX(.95)}}
 .cmdr b{display:block;font-size:15px;line-height:1.15;white-space:nowrap}.cmdr small{font-size:12px;color:#ffd24a;font-weight:700}
@@ -264,15 +318,27 @@ details ul{margin:6px 0 0;padding-left:20px}
 <div id="intro" hidden><div class="ib"><div id="iT"></div><div id="iV"></div><div id="iM"></div></div></div>
 
 <div id="title">
-  <div class="tbar"><div class="cmdr"><img id="tFlag" class="tflag" alt=""><div><b id="tName"></b><small id="tRank"></small></div></div><div class="tstat"><span id="tStar">★ 0</span><span id="tGold">0 G</span></div></div>
+  <div class="tbar"><button class="cmdr" id="tCmdr" aria-label="나라 바꾸기"><img id="tFlag" class="tflag" alt=""><div style="text-align:left"><b id="tName"></b><small id="tRank"></small><small class="chg">· 나라 바꾸기 ▸</small></div></button><div class="tstat"><span id="tStar">★ 0</span><span id="tGold">0 G</span></div></div>
   <div class="logo"><div class="emb"><img id="eF1" alt=""><i>★</i><img id="eF2" alt=""></div>
     <div class="lg"><div class="lgl"><b class="bk">국가</b><b class="fr">국가</b></div><div class="lgl"><b class="bk">쟁탈전</b><b class="fr">쟁탈전</b></div></div>
     <div class="rib">땅따먹기 전략 전쟁</div></div>
   <div class="tplay"><button id="tStage" class="tstage"></button><button id="tGo" class="go">출격</button><button id="tSkip" class="lnk">훈련 건너뛰고 바로 시작</button></div>
   <nav id="tNav" class="tnav"><button data-t="op"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 4v14M15 6v14" stroke="currentColor" stroke-width="2"/></svg><span>작전</span></button><button data-t="army"><svg viewBox="0 0 24 24"><path d="M4 20L16 8M14 4h6v6M20 20L8 8M10 4H4v6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>부대</span></button><button data-t="shop"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 8a3 3 0 016 0" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>상점</span></button><button data-t="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>설정</span></button><button data-t="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-1 .7-1.5 1.2-1.5 2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.2" fill="currentColor"/></svg><span>도움말</span></button></nav>
 </div>
+<div id="nation" class="scr" hidden>
+  <div class="chd"><button id="nBack" class="back" aria-label="뒤로">←</button><h1>나라 선택</h1></div>
+  <div class="sbody"><div class="sin">
+    <div class="npv"><img id="nFlag" alt=""><h2 id="nName"></h2><span id="nTr" class="tp"></span><p id="nDesc"></p></div>
+    <div id="nGrid" class="ngrid"></div>
+    <button id="nGo" class="go" style="margin-top:18px;min-height:64px;font-size:28px;animation:none">이 나라로 출전</button>
+  </div></div>
+</div>
+<div id="modes" class="scr" hidden>
+  <div class="chd"><button id="mBack" class="back" aria-label="뒤로">←</button><h1>작전 선택</h1></div>
+  <div class="sbody"><div id="mList" class="sin"></div></div>
+</div>
 <div id="camp" hidden>
-  <div class="chd"><button id="cBack" class="back" aria-label="뒤로">←</button><h1>작전 지도</h1><span id="cStar" class="pill">★ 0</span><button id="cOpt" class="opt2">나라·모드</button></div>
+  <div class="chd"><button id="cBack" class="back" aria-label="뒤로">←</button><h1>작전 지도</h1><span id="cStar" class="pill">★ 0</span><button id="cOpt" class="opt2">모드 변경</button></div>
   <div id="cmapW"><div id="cmapI"><canvas id="cmap"></canvas></div></div>
   <div id="brief"></div>
 </div>
@@ -280,7 +346,19 @@ details ul{margin:6px 0 0;padding-left:20px}
   <button id="pRes" class="big">계속하기</button><div class="row"><button id="pRetry" class="ghost">다시 시작</button><button id="pSet" class="ghost">설정</button></div>
   <div class="row"><button id="pHelp" class="ghost">게임 방법</button><button id="pQuit" class="ghost">나가기</button></div></div></div>
 <div id="sheet" class="ov" hidden><div class="panel"><div class="top"><h1 id="shT" class="mh">설정</h1><button id="shX" class="ghost">닫기</button></div>
-  <div id="shSet"><div class="row"><button id="bSfx" class="ghost">효과음 보통</button><button id="bMus" class="ghost">음악 보통</button></div><div class="row"><button id="bTips" class="ghost">상황별 팁 켜짐</button><button id="bTipR" class="ghost">팁 다시 보기</button></div></div>
+  <div id="shSet">
+    <h3>소리</h3>
+    <div class="setr"><span>효과음</span><div class="seg2" data-snd="sfx"></div></div>
+    <div class="setr"><span>음악</span><div class="seg2" data-snd="mus"></div></div>
+    <h3>게임</h3>
+    <div class="setr"><span>상황별 팁</span><button class="tg" data-tg="tips" aria-label="상황별 팁"></button></div>
+    <div class="setr"><span>진동</span><button class="tg" data-tg="vib" aria-label="진동"></button></div>
+    <div class="setr"><span>화면 흔들림</span><button class="tg" data-tg="shake" aria-label="화면 흔들림"></button></div>
+    <h3>도움</h3>
+    <div class="row" style="margin-top:4px"><button id="bTipR" class="ghost">팁 다시 보기</button><button id="bTut2" class="ghost">훈련 다시 하기</button></div>
+    <h3>데이터</h3>
+    <button id="bReset" style="width:100%">진행 기록 초기화</button>
+  </div>
   <div id="shHelp" class="help"><button id="bTut" class="ghost" style="margin:4px 0 8px;width:100%">훈련 작전 다시 하기</button>
     <div id="hcar"></div>
     <div class="hnav"><button id="hPrev" class="ghost" aria-label="이전">‹</button><div id="hdots"></div><button id="hNext" class="ghost" aria-label="다음">›</button></div>
@@ -288,7 +366,7 @@ details ul{margin:6px 0 0;padding-left:20px}
 <div id="menu" class="ov" hidden>
   <div class="panel">
     <div class="top"><button id="bBack" class="back" aria-label="뒤로">←</button><h1 class="mh">작전 준비</h1><span id="gold" class="gold">0 G</span></div>
-    <div class="tabs"><button data-tab="op">작전</button><button data-tab="army">부대</button><button data-tab="shop">상점</button></div>
+    <div class="tabs"><button data-tab="army">부대</button><button data-tab="shop">상점</button></div>
     <section id="t-op">
       <h2>내 나라</h2>
       <div id="ctry" class="grid"></div>
@@ -779,14 +857,13 @@ function buildTitle(){
 }
 function startDemo(){newGame(6+Math.floor(Math.random()*5),{mode:'demo',seed:(Math.random()*1e9)|0,nAI:3,label:''})}
 function showTitle(){
-  $('menu').hidden=true;$('camp').hidden=true;$('end').hidden=true;$('pause').hidden=true;$('intro').hidden=true;hidePop();tutEnd();
+  $('menu').hidden=true;$('camp').hidden=true;$('nation').hidden=true;$('modes').hidden=true;$('end').hidden=true;$('pause').hidden=true;$('intro').hidden=true;hidePop();tutEnd();
   if(!G||!G.demo)startDemo();
   buildTitle();$('title').hidden=false;
 }
-function openMenu(t){if(t)tab=t;$('title').hidden=true;buildMenu();$('menu').hidden=false;$('menu').scrollTop=0}
-function openSheet(k,card){$('shT').textContent=k==='set'?'설정':'게임 방법';$('shSet').hidden=k!=='set';$('shHelp').hidden=k!=='help';buildMenu();updTipBtn();$('sheet').hidden=false;
+function openMenu(t){if(t==='op'){openModes();return}if(t)tab=t;if(tab==='op')tab=featOk('army')?'army':'shop';$('title').hidden=true;buildMenu();$('menu').hidden=false;$('menu').scrollTop=0}
+function openSheet(k,card){$('shT').textContent=k==='set'?'설정':'게임 방법';$('shSet').hidden=k!=='set';$('shHelp').hidden=k!=='help';buildMenu();buildSettings();$('sheet').hidden=false;
   if(k==='help'){buildHelp();requestAnimationFrame(()=>helpGo(Math.max(0,HELP.findIndex(h=>h.id===card)),true))}}
-function updTipBtn(){$('bTips').textContent='상황별 팁 '+(tipsOn()?'켜짐':'꺼짐')}
 function play(){$('title').hidden=true;$('menu').hidden=true;$('camp').hidden=true;hidePop();
   if(!prog.tut)newGame(0,{mode:'tut',label:'훈련 작전'});
   else if(mode==='quick'&&featOk('quick'))newGame(DIFF[qDf][1],{mode:'quick',seed:(Math.random()*1e9)|0,nAI:qAI,label:'빠른 대전 · '+DIFF[qDf][0]});
@@ -796,6 +873,40 @@ function pauseGame(){if(!G||G.demo||G.over)return;$('intro').hidden=true;G.intro
 function resumeGame(){$('pause').hidden=true;if(G)G.paused=false}
 
 
+
+/* ---------- nation select, modes, settings ---------- */
+let natPick=null;
+function openNation(){$('title').hidden=true;natPick=prog.country;buildNation();$('nation').hidden=false}
+function buildNation(){const c=COUNTRIES.find(q=>q.id===natPick)||COUNTRIES[0],t=CT[c.id];
+  $('nFlag').src=FLAGURL[c.id];$('nName').textContent=c.name;$('nTr').textContent='성향 · '+t.n;
+  $('nDesc').innerHTML='<small>상대로 만나면</small>'+t.d;
+  $('nation').style.background=`radial-gradient(ellipse at 50% 18%,${c.color} 0%,${sh(c.color,.55)} 62%,#10283a 100%)`;
+  $('nGrid').innerHTML=COUNTRIES.map(q=>`<button class="${q.id===natPick?'on':''}${q.id===prog.country?' mine':''}" data-n="${q.id}"><img src="${FLAGURL[q.id]}" alt="">${q.name}</button>`).join('');
+  $('nGo').textContent=natPick===prog.country?'이 나라로 출전 중':'이 나라로 출전';$('nGo').disabled=natPick===prog.country}
+function dailyHTML(){const dc=dailyCfg(),today=prog.daily[dc.opt.day],wk=[];
+  for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);wk.push([d,!!prog.daily[dayKey(d)]])}
+  return `<div class="mlab">오늘의 조건</div><div class="mods2">${dc.opt.mods.map(m=>`<div><b>${MODS[m].n}</b> · ${MODS[m].d}</div>`).join('')}</div>
+    <div class="wk2">${wk.map(([d,w])=>`<div><i class="${w?'w':''}">${w?'✓':''}</i>${'일월화수목금토'[d.getDay()]}</div>`).join('')}</div>
+    <small>${today?'오늘 최고 기록 '+fmt(today):'오늘 아직 클리어 전'} · 연속 ${streak()}일 · 첫 승리 100 G부터</small>`}
+const MIC={camp:'<svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" fill="#fff" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 4v14M15 6v14" stroke="currentColor" stroke-width="2"/></svg>',
+  quick:'<svg viewBox="0 0 24 24"><path d="M4 20L16 8M14 4h6v6M20 20L8 8M10 4H4v6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  daily:()=>`<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3" fill="#fff" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><text x="12" y="18.5" text-anchor="middle" font-size="8" font-weight="900" fill="currentColor" font-family="sans-serif">${new Date().getDate()}</text></svg>`};
+function openModes(){$('title').hidden=true;$('camp').hidden=true;$('menu').hidden=true;buildModes();$('modes').hidden=false}
+function buildModes(){
+  const un=prog.unlocked,st=starTotal(),q=featOk('quick'),d=featOk('daily'),nx=Math.min(un,MAXST);
+  const card=(id,ic,bg,t,sub,open,body,why)=>`<div class="mcard${open?'':' lock'}" data-m="${id}" role="button" tabindex="0"><div class="mh2"><div class="mic" style="background:${bg}">${ic}</div><div><b>${t}</b><small>${open?sub:'🔒 '+why}</small></div><span class="chev${open&&mode===id&&body?' dn':''}">${open?'›':'🔒'}</span></div>${open&&mode===id&&body?`<div class="mx">${body}</div>`:''}${open&&featNew(id)?'<span class="new">NEW</span>':''}</div>`;
+  const qb=`<div class="mlab">상대 나라 수</div><div class="seg2" data-qa>${[1,2,3,4].map(n=>`<button class="${n===qAI?'on':''}" data-v="${n}">${n}개국</button>`).join('')}</div>
+    <div class="mlab">난이도</div><div class="seg2" data-qd>${DIFF.map((x,i)=>`<button class="${i===qDf?'on':''}" data-v="${i}">${x[0]}</button>`).join('')}</div>
+    <small style="margin-bottom:10px">매번 새로운 무작위 지도. 이기면 골드를 조금 받아.</small><button class="go mgo" style="width:100%">출격</button>`;
+  $('mList').innerHTML=
+    card('camp',MIC.camp,'#7fd08e','캠페인',`★ ${st} / 45 · 다음 스테이지 ${nx} · ${CHAP[Math.floor((nx-1)/3)]}`,true,null)+
+    card('quick',MIC.quick,'#ffd23a','빠른 대전',`상대 ${qAI}개국 · ${DIFF[qDf][0]}`,q,qb,FEAT.quick.why)+
+    card('daily',MIC.daily(),'#7fc4ff','일일 도전',`연속 ${streak()}일 · 오늘의 조건 2개`,d,dailyHTML()+'<button class="go mgo" style="width:100%;margin-top:10px">출격</button>',FEAT.daily.why);
+}
+const VIB=ms=>{if(prog.vib!==false&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}};
+function buildSettings(){
+  document.querySelectorAll('#shSet [data-snd]').forEach(el=>{const k=el.dataset.snd;el.innerHTML=LVN.map((n,i)=>`<button class="${sndLv(k)===i?'on':''}" data-v="${i}">${n}</button>`).join('')});
+  document.querySelectorAll('#shSet [data-tg]').forEach(el=>{const k=el.dataset.tg,on=k==='tips'?tipsOn():k==='vib'?prog.vib!==false:prog.shake!==false;el.classList.toggle('on',on);el.setAttribute('aria-pressed',on)})}
 /* ---------- contextual tips ---------- */
 const TIPDEF={
   danger:{ic:'⚠',t:'공격받고 있어',d:'⚠ 숫자는 몰려오는 적 병력이야. 근처 기지에서 끌어서 막아.',help:'drag'},
@@ -1141,8 +1252,8 @@ function hit(b,o){
     for(let k=0;k<18;k++){const a=Math.random()*6.28,s=60+Math.random()*120;G.parts.push({x:b.x,y:b.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,col})}
     b.capT=1;b.hitT=0;G.rings.push({x:b.x,y:b.y-6,r:4,life:.8,col:'#fff'});
     if(o===0)for(let k=0;k<22;k++){const a=-Math.PI/2+(Math.random()-.5)*2.2,s=140+Math.random()*160;G.parts.push({x:b.x,y:b.y-20,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1.3,col:['#ffd24a','#fff',col,'#ff8fb1','#8fe3ff'][k%5],sz:5,g:1,rot:Math.random()*6})}
-    if(o===0){G.floats.push({x:b.x,y:b.y-34,t:'점령!',col:'#ffe36b',life:1});SFX.capture()}
-    else if(prev===0){tipEv('lost',b);G.shake=8;G.floats.push({x:b.x,y:b.y-34,t:'함락',col:'#ff6b6b',life:1});SFX.lost()}
+    if(o===0){G.floats.push({x:b.x,y:b.y-34,t:'점령!',col:'#ffe36b',life:1});SFX.capture();if(!G.demo)VIB(12)}
+    else if(prev===0){tipEv('lost',b);VIB([30,40,30]);G.shake=8;G.floats.push({x:b.x,y:b.y-34,t:'함락',col:'#ff6b6b',life:1});SFX.lost()}
   }else pop();
 }
 
@@ -1558,7 +1669,7 @@ function render(){
   if(!G)return;
   const {W,H}=G;
   G.sc=Math.min(cw/W,ch/H);G.ox=(cw-W*G.sc)/2;G.oy=(ch-H*G.sc)/2;
-  const sx=(Math.random()-.5)*G.shake,sy=(Math.random()-.5)*G.shake;
+  const shk=prog.shake===false?0:G.shake,sx=(Math.random()-.5)*shk,sy=(Math.random()-.5)*shk;
   const z=G.cam.z,zs=G.sc*z;
   ctx.setTransform(k*zs,0,0,k*zs,k*(G.ox+sx+G.sc*G.cam.x*(1-z)),k*(G.oy+sy+G.sc*G.cam.y*(1-z)));
   const T=performance.now()/1000;
@@ -1800,7 +1911,6 @@ function buildMenu(){
   $('upl').innerHTML=Object.entries(UPS).map(([k,v])=>{const l=prog.up[k],mx=l>=v.max,pr=upPrice(l);
     return `<button class="it" data-up="${k}" ${mx||prog.gold<pr?'disabled':''}><b>${v.n} Lv${l}/${v.max}</b><span>${v.d}</span><em>${mx?'최대':pr+' G'}</em></button>`}).join('');
   $('bResume').hidden=true;
-  $('bSfx').textContent='효과음 '+LVN[sndLv('sfx')];$('bMus').textContent='음악 '+LVN[sndLv('mus')];
 }
 const nAIof=n=>Math.min(1+Math.floor((n-1)/3),4),parOf=n=>150+n*25;
 const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
@@ -1820,19 +1930,38 @@ $('upl').addEventListener('click',e=>{const b=e.target.closest('[data-up]');if(!
   if(l>=UPS[k].max||prog.gold<pr)return;prog.gold-=pr;prog.up[k]++;save();tone(660,.1,'triangle',.05);tone(990,.15,'triangle',.05,0,.1);buildMenu()});
 $('bPlay').onclick=play;
 $('tSkip').onclick=()=>{prog.tut=true;save();selStage=1;play()};
-$('tGo').onclick=()=>{tone(523,.08,'triangle',.06);play()};
-$('tStage').onclick=()=>{if(prog.tut&&mode==='camp')openCamp();else openMenu('op')};
+$('tGo').onclick=()=>{tone(523,.08,'triangle',.06);VIB(15);play()};
+$('tStage').onclick=()=>{if(!prog.tut)return;if(mode==='camp')openCamp();else openModes()};
 $('tNav').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const k=b.dataset.t;tone(600,.05,'triangle',.04);
   if(k==='set'||k==='help'){openSheet(k);return}
   if(!featOk(k)){toast('🔒 '+FEAT[k].why,1600);return}
-  if(FEAT[k])featSeen(k);if(k==='op'&&mode==='camp'&&!featNew('quick')&&!featNew('daily'))openCamp();else openMenu(k)});
+  if(FEAT[k])featSeen(k);if(k==='op'){if(mode==='camp'&&!featNew('quick')&&!featNew('daily'))openCamp();else openModes()}else openMenu(k)});
 $('bBack').onclick=showTitle;
-$('cBack').onclick=showTitle;$('cOpt').onclick=()=>{$('camp').hidden=true;openMenu('op')};
+$('cBack').onclick=showTitle;$('cOpt').onclick=openModes;
+$('tCmdr').onclick=()=>{if(!prog.tut){toast('훈련부터 끝내고 고를 수 있어',1400);return}openNation()};
+$('nBack').onclick=showTitle;
+$('nGrid').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;natPick=b.dataset.n;tone(560+COUNTRIES.findIndex(q=>q.id===natPick)*60,.06,'triangle',.05);VIB(6);buildNation()});
+$('nGo').onclick=()=>{prog.country=natPick;save();VIB(15);tone(523,.1,'triangle',.06);tone(784,.14,'triangle',.06,0,.1);showTitle()};
+$('mBack').onclick=showTitle;
+$('mList').addEventListener('click',e=>{
+  const sg=e.target.closest('.seg2 button');if(sg){const box=sg.parentElement;if(box.hasAttribute('data-qa'))qAI=+sg.dataset.v;else qDf=+sg.dataset.v;tone(640,.04,'triangle',.04);buildModes();return}
+  if(e.target.closest('.mgo')){tone(523,.08,'triangle',.06);VIB(15);$('modes').hidden=true;play();return}
+  const c=e.target.closest('.mcard');if(!c)return;const id=c.dataset.m;
+  if(!featOk(id)){toast('🔒 '+FEAT[id].why,1500);tone(200,.08,'square',.03);return}
+  if(FEAT[id])featSeen(id);mode=id;tone(600,.05,'triangle',.05);
+  if(id==='camp'){$('modes').hidden=true;openCamp();return}buildModes()});
+$('shSet').addEventListener('click',e=>{
+  const sg=e.target.closest('[data-snd] button');if(sg){const k=sg.parentElement.dataset.snd;prog.snd=Object.assign({sfx:2,mus:2},prog.snd||{});prog.snd[k]=+sg.dataset.v;save();audio();applyVol();
+    if(k==='mus'){if(prog.snd.mus)setMusic(musPick());else MUS.mode='off'}else tone(660,.08,'triangle',.06);buildSettings();return}
+  const tg=e.target.closest('[data-tg]');if(tg){const k=tg.dataset.tg;if(k==='tips')prog.tipsOff=!prog.tipsOff;else prog[k]=prog[k]===false;save();buildSettings();if(k==='vib')VIB(20);tone(700,.04,'triangle',.04);return}});
+$('bTut2').onclick=()=>$('bTut').onclick();
+{let arm=0;$('bReset').onclick=()=>{const b=$('bReset');if(!arm){arm=setTimeout(()=>{arm=0;b.classList.remove('arm');b.textContent='진행 기록 초기화'},3000);b.classList.add('arm');b.textContent='한 번 더 누르면 전부 지워져';return}
+  clearTimeout(arm);arm=0;try{localStorage.removeItem('gukga-prog')}catch(e){}location.reload()}}
 $('cmapI').addEventListener('click',e=>{const b=e.target.closest('.nd');if(!b)return;const n=+b.dataset.n;
   if(n>prog.unlocked){toast('🔒 스테이지 '+(n-1)+'을 깨면 열려',1400);tone(200,.08,'square',.03);return}
   tone(700,.05,'triangle',.05);campPick=n;selStage=n;buildCamp(false)});
 $('shX').onclick=()=>{$('sheet').hidden=true;if(!$('title').hidden)buildTitle()};
-$('bTips').onclick=()=>{prog.tipsOff=!prog.tipsOff;save();updTipBtn()};$('bTipR').onclick=()=>{prog.tips={};save();toast('팁을 처음부터 다시 보여줄게',1400)};
+$('bTipR').onclick=()=>{prog.tips={};save();toast('팁을 처음부터 다시 보여줄게',1400)};
 $('pRes').onclick=resumeGame;$('pSet').onclick=()=>openSheet('set');$('pHelp').onclick=()=>openSheet('help');
 $('pRetry').onclick=()=>{$('pause').hidden=true;$('bRetry').onclick()};
 $('pQuit').onclick=showTitle;
@@ -1845,9 +1974,6 @@ function updAuto(){$('bAuto').classList.toggle('on',!!(G&&G.autoDef))}
 $('bSpeed').onclick=()=>{if(!G)return;G.speed=G.speed===1?2:G.speed===2?.5:1;$('bSpeed').textContent=G.speed+'x';$('bSpeed').classList.toggle('slow',G.speed<1);tone(G.speed>1?880:G.speed<1?330:550,.06,'triangle',.04)};
 const setRatio=()=>{if(G)G.ratioUsed=true;ratio=ratio===.5?1:.5;$('bRatio').innerHTML=`병력 <b>${ratio*100}%</b>`};
 $('bRatio').onclick=setRatio;
-const cycSnd=k=>{prog.snd=Object.assign({sfx:2,mus:2},prog.snd||{});prog.snd[k]=(prog.snd[k]+1)%4;save();audio();applyVol();
-  if(k==='mus'){if(prog.snd.mus)setMusic(musPick());else MUS.mode='off'}else tone(660,.08,'triangle',.06);buildMenu()};
-$('bSfx').onclick=()=>cycSnd('sfx');$('bMus').onclick=()=>cycSnd('mus');
 $('bRetry').onclick=()=>{$('end').hidden=true;const c=G.cfg;newGame(c.stage,c.opt.mode==='quick'?Object.assign({},c.opt,{seed:(Math.random()*1e9)|0}):c.opt)};
 $('bNext').onclick=()=>{$('end').hidden=true;selStage=Math.min(MAXST,G.stage+1);newGame(selStage)};
 $('bEndMenu').onclick=()=>{selStage=Math.min(prog.unlocked,MAXST);showHUD(false);G=null;showTitle()};
@@ -1868,7 +1994,7 @@ function updSkb(){if(!G)return;const els=$('skb').children;
 setInterval(updSkb,150);
 $('skb').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)pressSkill(+b.dataset.i)});
 addEventListener('keydown',e=>{
-  if(e.key==='Escape'){if(!$('sheet').hidden){$('sheet').hidden=true;return}if((!$('menu').hidden||!$('camp').hidden)&&(!G||G.demo)){showTitle();return}}
+  if(e.key==='Escape'){if(!$('sheet').hidden){$('sheet').hidden=true;return}if((!$('menu').hidden||!$('camp').hidden||!$('nation').hidden||!$('modes').hidden)&&(!G||G.demo)){showTitle();return}}
   if(!G||G.demo)return;if(e.key===' '){setRatio();e.preventDefault()}else if(e.key>='1'&&e.key<='3')pressSkill(+e.key-1);else if(e.key==='Escape'){
     if(drag){drag=null;toast('취소',700)}else if(G.aim){G.aim=null;updSkb()}else if(popBase)hidePop();
     else if(!G.over&&$('end').hidden){if($('pause').hidden)pauseGame();else resumeGame()}}});
