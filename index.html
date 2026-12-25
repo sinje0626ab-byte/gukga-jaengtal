@@ -662,7 +662,7 @@ function newGame(stage,opt={}){
   const portrait=innerHeight>=innerWidth*0.9;
   const W=portrait?600:1000,H=portrait?1000:640;
   const R=rng(opt.seed??({13:5550123})[stage]??stage*7919+13);
-  const tut=mode==='tut',demo=mode==='demo';tipHide();
+  const tut=mode==='tut',demo=mode==='demo';tipHide();if(G)G.adj=null;
   const nAI=tut?1:opt.nAI??Math.min(1+Math.floor((stage-1)/3),4);
   const nB=tut?TUT_LAYOUT.length:Math.min(8+stage+nAI,22);
   const top=portrait?120:100,bot=H-(portrait?110:80);
@@ -963,6 +963,7 @@ const HELP=[
  {id:'speed',t:'속도',d:'오른쪽 위 버튼으로 1x → 2x → 0.5x.\n복잡할 땐 0.5x로 천천히 처리해. ESC는 일시정지.'},
  {id:'traits',t:'나라별 성향',d:'추모공화국 불굴 · 한국 전략가 · 일본 기습 전술 · 러시아 거침없는 진격 · 미국 신중한 계산 · 중국 대륙의 야망.\n성격(돌격형 등)은 판마다 바뀌고 성향은 나라마다 고정이야.'},
  {id:'revenge',t:'복수',d:'많이 때린 나라일수록 너를 노리고 반격해 와. 시간이 지나면 잊어.'},
+ {id:'border',t:'국경 감각',d:'적은 국경에 병력이 쌓이는 걸 보고 판단해.\n자기가 세면 먼저 치고, 약하면 국경을 두텁게 지키면서 버텨.\n국경에 너무 많이 쌓으면 선제공격을 부를 수 있고, 너무 비우면 뚫려.'},
  {id:'sd',t:'총력전과 항복',d:'6분이 지나면 수도의 피해 감소, 수도 생산 보너스, 호위 기지 효과가 사라져.\n8분 이후 기지 75%를 가진 나라가 나오면 나머지는 항복해.'},
  {id:'stars',t:'별 3개',d:'승리 · 목표 시간 안에 승리 · 기지를 하나도 안 뺏기고 승리.'}];
 function buildHelp(){const c=$('hcar');if(c.childElementCount)return;
@@ -1046,6 +1047,13 @@ function lessonArt(c,t){
       x.fillStyle=on?'#ffd24a':'rgba(255,255,255,.25)';x.strokeStyle='#13202b';x.lineWidth=1.5;x.beginPath();for(let j=0;j<10;j++){const a=-Math.PI/2+j*Math.PI/5,r=j%2?5:12;x.lineTo(Math.cos(a)*r,Math.sin(a)*r)}x.closePath();x.fill();x.stroke();x.restore();
       lbl(['승리','시간 안','무손실'][i],30+i*30,62,'#fff',8)}}
   else if(k==='traits'){COUNTRIES.forEach((q,i)=>{const fx=12+(i%3)*36,fy=10+Math.floor(i/3)*38+Math.sin(t*3+i)*1.5;x.drawImage(FLAGS[q.id],fx,fy,26,17);x.strokeStyle='#fff';x.lineWidth=1;x.strokeRect(fx,fy,26,17);lbl(CT[q.id].n,fx+13,fy+25,'#fff',7)})}
+  else if(k==='border'){x.fillStyle='#efe9d8';x.fillRect(4,8,112,70);x.fillStyle=me;x.globalAlpha=.45;x.fillRect(4,8,56,70);x.fillStyle=E;x.fillRect(60,8,56,70);x.globalAlpha=1;
+    x.strokeStyle='#fff';x.lineWidth=1.5;x.setLineDash([3,3]);x.beginPath();x.moveTo(60,8);x.lineTo(60,78);x.stroke();x.setLineDash([]);
+    const p=cyc(4.5);base(80,44,E,Math.round(10+Math.min(1,p*2)*25),null,1.15);base(100,24,E,10);base(100,66,E,10);
+    if(p<.5){stream(100,24,82,40,E,(t*.9)%1,3);stream(100,66,82,48,E,(t*.9+.5)%1,3)}
+    else if(p<.75){stream(18,24,40,42,me,(t*.9)%1,4);stream(18,66,40,46,me,(t*.9+.5)%1,4);lbl('경계',40,20,'#fff',9)}
+    else{stream(42,44,78,44,me,(t*1.2)%1,7);lbl('선제공격',40,20,'#ffd24a',9)}
+    base(40,44,me,p<.5?12:p<.75?30:18,null,1.15);base(18,24,me,14);base(18,66,me,14)}
   else if(k==='neutral'){const p=cyc(3.2);land(60,46,54,32);const own=p>.62;
     if(p<.62)stream(26,52,90,38,me,(t*.9)%1,5);base(24,54,me,20-p*10);base(92,40,own?me:N,own?Math.min(9,(p-.62)*30):9-p*12)}
   else if(k==='tur'){land(60,46,56,32);x.setLineDash([3,3]);ring(60,26,24,'#ff8a80',.9);x.setLineDash([]);
@@ -1301,6 +1309,41 @@ function travel(b,t){
 const capOf=b=>CAP[b.lvl-1]+(b.tp==='hq'?(b.owner===0&&G.cmd==='wall'?40:20):0);
 const prodOf=(b,bon)=>RATE[b.lvl-1]*TYPES[b.tp].p*(1+(bon||0));
 /* ---------- AI ---------- */
+/* bases whose territories touch on land, or face each other across a short strait */
+function calcAdj(){const {gw,gh,land,near,bases}=G,A=bases.map(()=>new Set());
+  for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){const i=y*gw+x;if(!land[i])continue;const a=near[i];
+    if(x<gw-1&&land[i+1]&&near[i+1]!==a){A[a].add(near[i+1]);A[near[i+1]].add(a)}
+    if(y<gh-1&&land[i+gw]&&near[i+gw]!==a){A[a].add(near[i+gw]);A[near[i+gw]].add(a)}}
+  for(const a of bases)for(const b of bases)if(a!==b&&dist(a,b)<125){A[a.i].add(b.i)}
+  return A.map(s=>[...s])}
+/* border sense: who is massing troops against me, and do I hit first or brace? */
+function borderSense(pi,P,mine,pers,tr,busy,leader){
+  const adj=G.adj||(G.adj=calcAdj());P.stance=P.stance||{};
+  const face=new Map();
+  for(const b of mine)for(const k of adj[b.i]){const e=G.bases[k];if(e.owner<0||e.owner===pi)continue;let f=face.get(e.owner);if(!f){f={m:new Set(),t:new Set()};face.set(e.owner,f)}f.m.add(b);f.t.add(e)}
+  const pow=G.players.map(()=>0);for(const b of G.bases)if(b.owner>=0)pow[b.owner]+=b.count+prodOf(b)*8;for(const u of G.units)pow[u.o]++;
+  const toMe=G.players.map(()=>0);for(const u of G.units)if(u.t.owner===pi&&u.o!==pi)toMe[u.o]++;
+  let act=null,worst=0;
+  for(const [j,f] of face){
+    let T=toMe[j],S=0;for(const e of f.t)T+=e.count;for(const b of f.m)S+=b.count;
+    const st=P.stance[j]||{s:null,at:-99};
+    if(G.time-st.at>=7){
+      const threat=T>Math.max(14,S*1.15);
+      let k=pers==='돌격형'?.85:pers==='방어형'?1.35:1;
+      k+=tr==='ru'?-.2:tr==='us'?.25:tr==='chumo'?.1:tr==='cn'&&j===leader?-.15:0;
+      let s=null;
+      if(threat){s=pow[pi]>=pow[j]*k?'atk':'def';
+        if(tr==='kr'&&s==='atk'&&busy[j]<6&&pow[pi]<pow[j]*1.4)s='def';   // strategist waits for the opening
+        if(tr==='jp'&&s==='def'&&[...f.t].some(e=>e.count<6))s='atk'}       // a hole in their line is too tempting
+      else if(tr==='cn'&&j===leader&&pow[pi]>=pow[j]*.9)s='atk';
+      P.stance[j]={s,at:G.time};
+    }
+    const sj=P.stance[j].s;
+    if(sj==='def'){for(const b of f.m){let mx=0;for(const k of adj[b.i]){const e=G.bases[k];if(e.owner===j)mx=Math.max(mx,e.count)}
+      const gap=mx*.9+toMe[j]*.5-b.count;if(gap>worst){worst=gap;act={b,gap,j}}}}
+  }
+  return{face,act}
+}
 function aiThink(pi){
   const P=G.players[pi],mine=G.bases.filter(b=>b.owner===pi);if(!mine.length)return;
   const pers=P.ai,R=Math.random,tr=G.trOn?P.c.id:'';
@@ -1327,6 +1370,19 @@ function aiThink(pi){
       if(h){send(h,b,gap+2);return}
     }
   }
+  // border watch
+  const bs=borderSense(pi,P,mine,pers,tr,busy,leader),onBorder=new Set();for(const f of bs.face.values())for(const b of f.m)onBorder.add(b);
+  const stOf=o=>P.stance&&P.stance[o]?P.stance[o].s:null;
+  if(bs.act&&bs.act.gap>2){const {b,gap}=bs.act;
+    const h=mine.filter(x=>x!==b&&!onBorder.has(x)&&x.count>reserve+4).sort((a,c)=>dist(a,b)-dist(c,b))[0]
+      ||mine.filter(x=>x!==b&&x.count>gap+reserve+8&&!(inc.get(x)||{}).o).sort((a,c)=>c.count-a.count)[0];
+    if(h&&R()<(pers==='돌격형'?.5:.85)){send(h,b,Math.min(Math.ceil(gap+3),Math.floor(h.count-reserve)));return}
+    if(b.tp==='bar'&&b.count>=TYPES.tur.cost+6&&(pers==='방어형'||tr==='us'||tr==='chumo')&&R()<.3){convert(b,'tur');return}
+  }
+  // first strike: knock down the stack massing on my border
+  if(P.bomb<=0&&!G.cfg.opt?.mods?.includes('noskill')){for(const [j,f] of bs.face){if(stOf(j)!=='atk')continue;
+    const big=[...f.t].filter(e=>!(e.shield>0)).sort((a,c)=>c.count-a.count)[0];
+    if(big&&big.count>=16&&R()<.6){useSkill(pi,'bomb',big);P.bomb=50+R()*15;if(big.owner===0)toast(P.c.name+'의 국경 폭격!');return}}}
   // bomb
   if(P.bomb<=0&&tr!=='jp'&&R()<.5){
     const ts=G.bases.filter(t=>t.owner>=0&&t.owner!==pi&&t.count>=12&&!(t.shield>0));
@@ -1355,7 +1411,7 @@ function aiThink(pi){
   let best=null;
   for(const t of G.bases){
     if(t.owner===pi||(t.tp==='hq'&&G.time<60))continue;
-    const ss=mine.map(b=>({b,d:travel(b,t)*SPEED,a:Math.floor(b.count*(tr==='ru'?.97:.9))-reserve})).filter(s=>s.a>0).sort((a,c)=>a.d-c.d).slice(0,(G.time>240?7:4)+(tr==='us'?3:0));
+    const ss=mine.map(b=>({b,d:travel(b,t)*SPEED,a:Math.floor(b.count*(tr==='ru'?.97:.9))-reserve-(onBorder.has(b)&&stOf(t.owner)!=='atk'&&[...(G.adj[b.i]||[])].some(k=>{const e=G.bases[k];return e.owner>=0&&e.owner!==pi&&stOf(e.owner)==='def'})?Math.floor(b.count*.35):0)})).filter(s=>s.a>0).sort((a,c)=>a.d-c.d).slice(0,(G.time>240?7:4)+(tr==='us'?3:0));
     if(!ss.length)continue;
     const avail=ss.reduce((s,x)=>s+x.a,0),d=ss[0].d;
     const r=inc.get(t)||{m:0,f:0,o:0};
@@ -1373,6 +1429,9 @@ function aiThink(pi){
     if(tr==='ru'&&t.owner>=0)val*=1.2;
     if(tr==='cn'){if(t.owner<0)val*=1.5;if(t.owner===leader)val*=1.3;if(t.tp==='hq'&&G.time>=150)val*=1.3}
     if(tr==='chumo'&&t.was===pi)val*=1.6;
+    if(t.owner>=0&&t.owner!==pi){const so=stOf(t.owner),bf=bs.face.get(t.owner),front=bf&&bf.t.has(t);
+      if(so==='atk'&&front)val*=t.count<capOf(t)*.4?2.2:1.6;
+      else if(so==='def'&&t.count>=6)val*=.55}
     const score=val*100/(d+60)/(1+need*0.03);
     if(!best||score>best.score)best={t,need:need2,ss,score};
   }
