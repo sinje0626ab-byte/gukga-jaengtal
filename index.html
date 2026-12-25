@@ -132,6 +132,30 @@ details ul{margin:6px 0 0;padding-left:20px}
 .note{font-size:13px;color:#6a7a83;margin-top:10px}
 
 
+
+/* ---- contextual tips + help cards ---- */
+#tip{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:7;width:min(400px,calc(100vw - 20px));background:#fffdf5;color:var(--ink);border-radius:16px;border:3px solid #13202b;
+  box-shadow:0 5px 0 #13202b,0 10px 20px rgba(0,0,0,.35);padding:10px 12px;display:flex;gap:10px;align-items:flex-start;animation:tipIn .35s cubic-bezier(.2,1.5,.4,1)}
+#tip[hidden]{display:none}
+@keyframes tipIn{from{transform:translate(-50%,30px);opacity:0}}
+#tip .ti{flex:none;width:40px;height:40px;border-radius:50%;background:#ffd23a;border:2.5px solid #13202b;display:flex;align-items:center;justify-content:center;font:900 19px/1 sans-serif}
+#tip b{display:block;font-size:15px}#tip p{margin:2px 0 6px;font-size:13px;line-height:1.4;color:#3a4a53}
+#tip .tb{display:flex;gap:6px;justify-content:flex-end}#tip .tb button{min-height:34px;font-size:13px;padding:0 12px;border-radius:10px}
+#tip .tb .ok{background:#13202b;color:#fff}#tip .tb .more{background:#efebe0;color:var(--ink)}
+#tip.up{bottom:auto;top:calc(76px + env(safe-area-inset-top))}
+#tip .tbar2{position:absolute;left:12px;right:12px;bottom:4px;height:3px;border-radius:2px;background:#e9e2cc;overflow:hidden}#tip .tbar2 i{display:block;height:100%;background:#13202b;transform-origin:left;animation:tipT linear forwards}
+@keyframes tipT{to{transform:scaleX(0)}}
+.tipHl{animation:tipHl .8s ease-in-out infinite!important;position:relative;z-index:6}
+@keyframes tipHl{50%{box-shadow:0 0 0 5px #ffd23a,0 0 18px #ffd23a}}
+#hcar{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;margin:0 -4px;padding:4px 4px 6px;scrollbar-width:none}
+#hcar::-webkit-scrollbar{display:none}
+.hc{flex:0 0 100%;scroll-snap-align:center;background:#eef6fb;border:2px solid #cfe2ee;border-radius:16px;padding:10px;box-sizing:border-box}
+.hc canvas{width:100%;aspect-ratio:120/84;height:auto;border-radius:12px;display:block;background:#2f7fa8}
+.hc .hn{font-size:11px;font-weight:900;color:#2f7fa8;letter-spacing:1px;margin-top:8px}
+.hc b{display:block;font-size:18px;margin:2px 0 4px}.hc p{margin:0;font-size:13.5px;line-height:1.5;color:#3a4a53;white-space:pre-line}
+.hnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+.hnav button{min-width:44px;min-height:40px;padding:0;font-size:18px}
+#hdots{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}#hdots i{width:8px;height:8px;border-radius:50%;background:#cfd6da;cursor:pointer}#hdots i.on{background:#13202b;width:18px;border-radius:4px}
 /* ---- campaign map ---- */
 #camp{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;background:#245f80;color:#fff}
 #camp[hidden]{display:none}
@@ -235,6 +259,7 @@ details ul{margin:6px 0 0;padding-left:20px}
 <div id="bottom" hidden><button id="bAuto" aria-label="자동 방어">🛡 자동</button><button id="bRatio">병력 <b>50%</b></button><div id="skb"></div></div>
 <div id="pop" hidden></div>
 <div id="toast"></div>
+<div id="tip" hidden></div>
 <div id="tut" hidden><p id="tutP"></p><div class="tr"><button id="tutSkip" class="ghost">건너뛰기</button><button id="tutNext">다음</button></div></div>
 <div id="intro" hidden><div class="ib"><div id="iT"></div><div id="iV"></div><div id="iM"></div></div></div>
 
@@ -255,28 +280,10 @@ details ul{margin:6px 0 0;padding-left:20px}
   <button id="pRes" class="big">계속하기</button><div class="row"><button id="pRetry" class="ghost">다시 시작</button><button id="pSet" class="ghost">설정</button></div>
   <div class="row"><button id="pHelp" class="ghost">게임 방법</button><button id="pQuit" class="ghost">나가기</button></div></div></div>
 <div id="sheet" class="ov" hidden><div class="panel"><div class="top"><h1 id="shT" class="mh">설정</h1><button id="shX" class="ghost">닫기</button></div>
-  <div id="shSet"><div class="row"><button id="bSfx" class="ghost">효과음 보통</button><button id="bMus" class="ghost">음악 보통</button></div></div>
+  <div id="shSet"><div class="row"><button id="bSfx" class="ghost">효과음 보통</button><button id="bMus" class="ghost">음악 보통</button></div><div class="row"><button id="bTips" class="ghost">상황별 팁 켜짐</button><button id="bTipR" class="ghost">팁 다시 보기</button></div></div>
   <div id="shHelp" class="help"><button id="bTut" class="ghost" style="margin:4px 0 8px;width:100%">훈련 작전 다시 하기</button>
-      <ul>
-        <li>내 기지에서 다른 기지로 <b>끌어서</b> 병력을 보냅니다. 끄는 도중 다른 내 기지를 지나가면 함께 보냅니다.</li>
-        <li>도착한 병력은 1:1로 상쇄되고, 0 아래로 떨어지면 점령됩니다.</li>
-        <li>내 기지를 <b>탭</b>하면 업그레이드하거나 다른 건물로 전환할 수 있습니다(병력 소모).</li>
-        <li><b>수도</b>(별): 받는 피해 절반. 함락되면 그 나라는 무너지고 기지가 전부 중립이 됩니다. 내 수도를 잃으면 패배.</li>
-        <li><b>포탑</b>: 근처를 지나는 적 병사·비행기를 쏩니다. <b>공항</b>: 빠른 비행기, 지형 무시. <b>항구</b>: 바다에서도 빠른 상륙정. <b>보급창</b>: 내 모든 기지 생산 +15%.</li>
-        <li>일반 병사는 바다에서 느리고(보트), 산(바위 지대)에서도 느려집니다.</li>
-        <li>하단 <b>스킬</b> 버튼(키보드 1·2·3)을 누르고 대상 기지를 탭합니다. 스킬과 지휘관은 부대 탭에서 고릅니다.</li>
-        <li>별 3개: 승리 · 목표 시간 안에 승리 · 기지를 하나도 뺏기지 않고 승리.</li>
-        <li>5스테이지부터 적도 폭격을, 8스테이지부터 수도 보호막을 씁니다.</li>
-        <li>6분이 지나면 <b>총력전</b>: 수도의 피해 감소가 사라집니다. 8분 이후 기지 75%를 가진 나라가 나오면 나머지는 항복합니다.</li>
-        <li><b>집결지</b>: 내 기지를 눌러 '집결지로 지정'하면(최대 3곳), 병력이 가득 찬 다른 기지가 가장 가까운 집결지로 알아서 병력을 보냅니다.</li>
-        <li><b>속도</b>: 오른쪽 위 버튼으로 1x → 2x → 0.5x. 복잡할 땐 0.5x로 천천히 처리하세요. 병력이 가득 차 놀고 있는 내 기지는 반짝입니다.</li>
-        <li><b>🛡 자동 방어</b>(오른쪽 위 버튼): 켜면 공격받는 기지에 근처 기지가 막을 만큼 알아서 지원을 보냅니다.</li>
-        <li><b>나라별 성향</b>(AI): 추모공화국 불굴 · 한국 전략가 · 일본 기습 전술 · 러시아 거침없는 진격 · 미국 신중한 계산 · 중국 대륙의 야망. 성격(돌격형 등)은 판마다 바뀌고, 성향은 나라마다 고정입니다(캠페인은 3스테이지부터).</li>
-        <li>많이 때린 나라일수록 그 나라가 당신을 노리고 반격해 옵니다. 시간이 지나면 잊습니다.</li>
-        <li>기지 아래 게이지는 최대 병력 대비 현재 병력입니다. 노란색이면 가득 찬 것입니다.</li>
-        <li>PC에서 기지를 끄는 도중 <b>ESC</b>나 우클릭으로 취소할 수 있습니다. 그 외에는 ESC로 일시정지/계속합니다.</li>
-        <li>처음 60초 동안은 아무도 수도를 노리지 않습니다. 수도가 위험하면 빨간 경고가 뜹니다.</li>
-      </ul>
+    <div id="hcar"></div>
+    <div class="hnav"><button id="hPrev" class="ghost" aria-label="이전">‹</button><div id="hdots"></div><button id="hNext" class="ghost" aria-label="다음">›</button></div>
   </div></div></div>
 <div id="menu" class="ov" hidden>
   <div class="panel">
@@ -577,7 +584,7 @@ function newGame(stage,opt={}){
   const portrait=innerHeight>=innerWidth*0.9;
   const W=portrait?600:1000,H=portrait?1000:640;
   const R=rng(opt.seed??({13:5550123})[stage]??stage*7919+13);
-  const tut=mode==='tut',demo=mode==='demo';
+  const tut=mode==='tut',demo=mode==='demo';tipHide();
   const nAI=tut?1:opt.nAI??Math.min(1+Math.floor((stage-1)/3),4);
   const nB=tut?TUT_LAYOUT.length:Math.min(8+stage+nAI,22);
   const top=portrait?120:100,bot=H-(portrait?110:80);
@@ -777,7 +784,9 @@ function showTitle(){
   buildTitle();$('title').hidden=false;
 }
 function openMenu(t){if(t)tab=t;$('title').hidden=true;buildMenu();$('menu').hidden=false;$('menu').scrollTop=0}
-function openSheet(k){$('shT').textContent=k==='set'?'설정':'게임 방법';$('shSet').hidden=k!=='set';$('shHelp').hidden=k!=='help';buildMenu();$('sheet').hidden=false}
+function openSheet(k,card){$('shT').textContent=k==='set'?'설정':'게임 방법';$('shSet').hidden=k!=='set';$('shHelp').hidden=k!=='help';buildMenu();updTipBtn();$('sheet').hidden=false;
+  if(k==='help'){buildHelp();requestAnimationFrame(()=>helpGo(Math.max(0,HELP.findIndex(h=>h.id===card)),true))}}
+function updTipBtn(){$('bTips').textContent='상황별 팁 '+(tipsOn()?'켜짐':'꺼짐')}
 function play(){$('title').hidden=true;$('menu').hidden=true;$('camp').hidden=true;hidePop();
   if(!prog.tut)newGame(0,{mode:'tut',label:'훈련 작전'});
   else if(mode==='quick'&&featOk('quick'))newGame(DIFF[qDf][1],{mode:'quick',seed:(Math.random()*1e9)|0,nAI:qAI,label:'빠른 대전 · '+DIFF[qDf][0]});
@@ -786,6 +795,71 @@ function play(){$('title').hidden=true;$('menu').hidden=true;$('camp').hidden=tr
 function pauseGame(){if(!G||G.demo||G.over)return;$('intro').hidden=true;G.intro=0;G.paused=true;drag=null;G.aim=null;hidePop();$('pause').hidden=false}
 function resumeGame(){$('pause').hidden=true;if(G)G.paused=false}
 
+
+/* ---------- contextual tips ---------- */
+const TIPDEF={
+  danger:{ic:'⚠',t:'공격받고 있어',d:'⚠ 숫자는 몰려오는 적 병력이야. 근처 기지에서 끌어서 막아.',help:'drag'},
+  hq:{ic:'★',t:'수도가 위험해',d:'수도를 뺏기면 바로 패배야. 주변 기지 병력을 수도로 보내.',help:'hq'},
+  full:{ic:'✦',t:'반짝이는 기지',d:'꽉 차서 더 안 늘어나. 병력을 보내서 써야 이득이야.',help:'gauge'},
+  ratio:{ic:'½',t:'보내는 양 바꾸기',d:'이 버튼으로 기지 병력의 50%를 보낼지 100%를 보낼지 골라.',help:'ratio',el:'bRatio'},
+  skill:{ic:'💥',t:'스킬 준비 완료',d:'아래 스킬 버튼을 누르고 대상 기지를 탭해.',help:'skill',el:'skb'},
+  turret:{ic:'🎯',t:'포탑에 맞고 있어',d:'포탑 근처를 지나면 병사가 떨어져. 돌아가거나 포탑부터 먹어.',help:'build'},
+  bomb:{ic:'💣',t:'적의 폭격',d:'병력이 많은 기지가 표적이 돼. 한 곳에 너무 쌓지 마.',help:'skill'},
+  eshield:{ic:'🛡',t:'적의 보호막',d:'보호막이 켜진 동안엔 공격이 안 먹혀. 꺼진 다음 쳐.',help:'skill'},
+  lost:{ic:'🏳',t:'기지를 뺏겼어',d:'방금 뺏긴 기지는 병력이 얼마 없어. 바로 되찾을 기회야.',help:'drag'},
+  many:{ic:'🛡',t:'기지가 많아졌어',d:'🛡 자동을 켜면 공격받는 기지를 알아서 지켜. 기지를 탭해서 집결지도 찍어 봐.',help:'rally',el:'bAuto'},
+  upg:{ic:'▲',t:'기지 강화',d:'병력이 넉넉한 기지를 탭하면 업그레이드해서 더 많이, 더 빨리 모을 수 있어.',help:'build'}};
+let tipCur=null,tipTimer=0;
+const tipsOn=()=>!prog.tipsOff;
+function tipOk(k){return G&&!G.demo&&!G.tut&&!G.over&&G.intro<=0&&tipsOn()&&!(prog.tips||{})[k]&&!tipCur&&G.time-(G.tipLast??-99)>18&&G.time>6}
+function tipEv(k,b){if(tipOk(k))tipShow(k,b)}
+function tipShow(k,b){const T=TIPDEF[k];prog.tips=prog.tips||{};prog.tips[k]=1;save();G.tipLast=G.time;
+  tipCur={k,b:b||null};const el=$('tip'),ms=7000;
+  el.innerHTML=`<div class="ti">${T.ic}</div><div style="flex:1"><b>${T.t}</b><p>${T.d}</p><div class="tb"><button class="more">자세히</button><button class="ok">알겠어</button></div></div><div class="tbar2"><i style="animation-duration:${ms}ms"></i></div>`;
+  el.classList.toggle('up',!!(b&&G.oy+b.y*G.sc>innerHeight*.5));el.hidden=false;if(T.el)$(T.el).classList.add('tipHl');
+  el.querySelector('.ok').onclick=tipHide;el.querySelector('.more').onclick=()=>{const h=T.help;tipHide();pauseGame();openSheet('help',h)};
+  clearTimeout(tipTimer);tipTimer=setTimeout(tipHide,ms);tone(880,.06,'triangle',.04);tone(1175,.08,'triangle',.04,0,.07)}
+function tipHide(){clearTimeout(tipTimer);if(tipCur){const T=TIPDEF[tipCur.k];if(T.el)$(T.el).classList.remove('tipHl')}tipCur=null;$('tip').hidden=true}
+function tipCheck(){
+  if(!G||G.demo||G.tut||G.over||!tipsOn())return;
+  const mine=G.bases.filter(b=>b.owner===0);
+  for(const b of mine){b.fullT=b.count>=capOf(b)*.98&&!b.q.length?(b.fullT||0)+.5:0}
+  if(!tipOk('_'))return;const seen=prog.tips||{},st=G.mode==='camp'?G.stage:9;
+  const hq=mine.find(b=>b.tp==='hq'&&b.danger);if(hq&&!seen.hq)return tipShow('hq',hq);
+  const dg=mine.find(b=>b.danger&&b.tp!=='hq');if(dg&&!seen.danger)return tipShow('danger',dg);
+  const fl=mine.find(b=>b.fullT>=6);if(fl&&!seen.full)return tipShow('full',fl);
+  if(!seen.ratio&&st>=2&&G.time>50&&!G.ratioUsed&&G.st.sent>=40)return tipShow('ratio');
+  if(!seen.skill&&G.sk.length&&G.time>45&&!G.skUsed&&G.sk.some(s=>s.cd<=0))return tipShow('skill');
+  if(!seen.upg&&st>=3&&G.time>35&&!G.popUsed){const ub=mine.find(b=>{const c=upCost(b);return c&&b.count>=c+12});if(ub)return tipShow('upg',ub)}
+  if(!seen.many&&mine.length>=7&&!G.autoDef&&!mine.some(b=>b.rally))return tipShow('many')}
+function tipDraw(){if(!tipCur||!tipCur.b||!G)return;const b=tipCur.b,t=performance.now()/1000,pu=.5+.5*Math.sin(t*7);
+  ctx.strokeStyle='#ffd23a';ctx.lineWidth=4;ctx.globalAlpha=.6+pu*.4;ctx.beginPath();ctx.arc(b.x,b.y-6,34+pu*6,0,7);ctx.stroke();
+  ctx.fillStyle='#ffd23a';ctx.beginPath();const ay=b.y-58-pu*6;ctx.moveTo(b.x,ay+12);ctx.lineTo(b.x-9,ay);ctx.lineTo(b.x+9,ay);ctx.closePath();ctx.fill();ctx.strokeStyle='#13202b';ctx.lineWidth=2;ctx.stroke();ctx.globalAlpha=1}
+
+/* ---------- picture help cards ---------- */
+const HELP=[
+ {id:'drag',t:'끌어서 보내기',d:'내 기지를 누른 채 다른 기지로 끌어서 놓으면 병력이 출발해.\n도착한 병력은 1:1로 싸우고, 0 아래로 떨어지면 점령돼.\nPC에선 끄는 도중 ESC나 우클릭으로 취소.'},
+ {id:'multi',t:'여러 기지 한꺼번에',d:'끄는 도중 다른 내 기지 위를 지나가면 그 기지 병력도 같이 출발해.'},
+ {id:'ratio',t:'보내는 양',d:'아래 병력 버튼으로 50% / 100%를 바꿔. PC에선 스페이스 키.'},
+ {id:'gauge',t:'기지 게이지',d:'기지 아래 막대는 최대 병력 대비 지금 병력이야.\n꽉 찬 기지는 노랗게 반짝이고 더 안 늘어나니까 보내서 써.'},
+ {id:'hq',t:'수도',d:'별이 붙은 기지가 수도야. 받는 피해가 절반이야.\n수도를 뺏기면 그 나라는 무너져. 내 수도를 잃으면 패배.\n처음 60초 동안은 아무도 수도를 노리지 않아.'},
+ {id:'build',t:'건물과 강화',d:'포탑: 근처를 지나는 적 병사를 쏴\n공항: 빠른 비행기, 바다·산 무시\n항구: 바다에서도 빠른 상륙정\n보급창: 내 모든 기지 생산 +15%\n내 기지를 탭하면 병력을 써서 업그레이드하거나 건물을 바꿀 수 있어.'},
+ {id:'sea',t:'지형',d:'걸어가는 병사는 바다와 산에서 느려져. 바다 건너편은 항구·공항으로.'},
+ {id:'skill',t:'스킬',d:'아래 스킬 버튼(PC는 1·2·3 키)을 누르고 대상 기지를 탭해.\n스킬과 지휘관은 부대에서 골라.\n적도 5스테이지부터 폭격, 8스테이지부터 수도 보호막을 써.'},
+ {id:'rally',t:'집결지 · 자동 방어',d:'기지를 탭해 집결지로 지정하면(최대 3곳) 꽉 찬 기지 병력이 가장 가까운 집결지로 모여.\n🛡 자동을 켜면 공격받는 기지에 근처 기지가 알아서 지원을 보내.'},
+ {id:'speed',t:'속도',d:'오른쪽 위 버튼으로 1x → 2x → 0.5x.\n복잡할 땐 0.5x로 천천히 처리해. ESC는 일시정지.'},
+ {id:'traits',t:'나라별 성향',d:'추모공화국 불굴 · 한국 전략가 · 일본 기습 전술 · 러시아 거침없는 진격 · 미국 신중한 계산 · 중국 대륙의 야망.\n성격(돌격형 등)은 판마다 바뀌고 성향은 나라마다 고정이야.'},
+ {id:'revenge',t:'복수',d:'많이 때린 나라일수록 너를 노리고 반격해 와. 시간이 지나면 잊어.'},
+ {id:'sd',t:'총력전과 항복',d:'6분이 지나면 수도의 피해 감소가 사라져.\n8분 이후 기지 75%를 가진 나라가 나오면 나머지는 항복해.'},
+ {id:'stars',t:'별 3개',d:'승리 · 목표 시간 안에 승리 · 기지를 하나도 안 뺏기고 승리.'}];
+function buildHelp(){const c=$('hcar');if(c.childElementCount)return;
+  c.innerHTML=HELP.map((h,i)=>`<div class="hc" data-h="${h.id}"><canvas class="lart" data-big="1" data-k="${h.id}"></canvas><div class="hn">${i+1} / ${HELP.length}</div><b>${h.t}</b><p>${h.d}</p></div>`).join('');
+  $('hdots').innerHTML=HELP.map((h,i)=>`<i data-i="${i}"></i>`).join('');
+  c.addEventListener('scroll',()=>{const i=Math.round(c.scrollLeft/(c.clientWidth+10));document.querySelectorAll('#hdots i').forEach((d,j)=>d.classList.toggle('on',j===i))},{passive:true});
+  $('hdots').onclick=e=>{const d=e.target.closest('i');if(d)helpGo(+d.dataset.i)};
+  $('hPrev').onclick=()=>helpGo(helpIdx()-1);$('hNext').onclick=()=>helpGo(helpIdx()+1)}
+const helpIdx=()=>Math.round($('hcar').scrollLeft/($('hcar').clientWidth+10));
+function helpGo(i,inst){const c=$('hcar');i=Math.max(0,Math.min(HELP.length-1,i));c.scrollTo({left:i*(c.clientWidth+10),behavior:inst?'auto':'smooth'});document.querySelectorAll('#hdots i').forEach((d,j)=>d.classList.toggle('on',j===i))}
 /* ---------- campaign map + lessons ---------- */
 const LEARN={
 1:{k:'neutral',t:'중립 기지 먹기',d:'회색 기지는 주인이 없어. 지키는 병력보다 많이 보내면 내 땅이 돼.',h:'회색 중립 기지부터 먹어서 몸집을 키워'},
@@ -809,7 +883,7 @@ function lessonHTML(n,small){const L=LEARN[n];if(!L)return'';const nw=learnNew(n
   return `<div class="lc"><span class="lab${nw?' nw':''}">${nw?'NEW · ':''}이번에 배울 것</span><canvas class="lart" data-k="${L.k}"></canvas><div><b>${L.t}</b><p>${L.d}</p></div></div>`}
 /* small animated lesson pictures */
 function lessonArt(c,t){
-  const k=c.dataset.k,K=2,w=120,h=84;if(c.width!==w*K){c.width=w*K;c.height=h*K}
+  const k=c.dataset.k,K=c.dataset.big?4:2,w=120,h=84;if(c.width!==w*K){c.width=w*K;c.height=h*K}
   const x=c.getContext('2d');x.setTransform(K,0,0,K,0,0);
   const me=(COUNTRIES.find(q=>q.id===prog.country)||COUNTRIES[0]).color,E='#d9463b',E2='#3b7fd9',E3='#e7b416',N='#a3a8ad';
   const cyc=(p)=>(t%p)/p;
@@ -821,6 +895,9 @@ function lessonArt(c,t){
     x.fillStyle='rgba(0,0,0,.2)';x.beginPath();x.ellipse(0,6,12,4,0,0,7);x.fill();
     rr(-10,-5,20,10,4);x.fillStyle='#ecebe4';x.fill();
     if(tp==='tur'){x.fillStyle=col;x.beginPath();x.arc(0,-4,6,0,7);x.fill();x.fillStyle='#34393d';x.fillRect(0,-6,11,3.4)}
+    else if(tp==='air'){x.fillStyle='#4a5157';x.fillRect(-9,-8,18,5);x.fillStyle=col;x.font='bold 11px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('✈',2,-13)}
+    else if(tp==='port'){x.fillStyle='#6b8fa3';x.fillRect(-9,-8,18,5);x.fillStyle=col;x.beginPath();x.moveTo(-8,-14);x.lineTo(8,-14);x.lineTo(5,-9);x.lineTo(-5,-9);x.fill()}
+    else if(tp==='dep'){x.fillStyle='#b88a52';x.fillRect(-8,-12,7,7);x.fillRect(1,-12,7,7);x.fillRect(-3.5,-18,7,6);x.strokeStyle='#7a5a30';x.lineWidth=.8;x.strokeRect(-8,-12,7,7);x.strokeRect(1,-12,7,7);x.strokeRect(-3.5,-18,7,6)}
     else if(tp==='hq'){x.fillStyle=col;x.fillRect(-8,-13,16,8);x.fillStyle='#fff';x.font='bold 8px sans-serif';x.textAlign='center';x.fillText('★',0,-6)}
     else{x.fillStyle=col;x.fillRect(-7,-11,14,6)}
     if(n!=null){x.fillStyle=col;x.beginPath();x.arc(10,-10,7,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=1.5;x.stroke();
@@ -832,7 +909,30 @@ function lessonArt(c,t){
   const finger=(fx,fy,p)=>{ring(fx,fy,4+p*10,'#fff',1-p);x.font='16px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('👆',fx+3,fy+11)};
   const arrow=(ax,ay,bx,by,col,wd)=>{const a=Math.atan2(by-ay,bx-ax);x.strokeStyle=col;x.lineWidth=wd;x.lineCap='round';x.beginPath();x.moveTo(ax,ay);x.lineTo(bx,by);x.stroke();
     x.fillStyle=col;x.beginPath();x.moveTo(bx+Math.cos(a)*wd*1.4,by+Math.sin(a)*wd*1.4);x.lineTo(bx+Math.cos(a+2.3)*wd*1.8,by+Math.sin(a+2.3)*wd*1.8);x.lineTo(bx+Math.cos(a-2.3)*wd*1.8,by+Math.sin(a-2.3)*wd*1.8);x.fill()};
-  if(k==='neutral'){const p=cyc(3.2);land(60,46,54,32);const own=p>.62;
+  const lbl=(tx,lx,ly,col='#13202b',sz=8)=>{x.fillStyle=col;x.font=`900 ${sz}px "Noto Sans KR",sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(tx,lx,ly)};
+  if(k==='drag'){const p=cyc(3.2);land(60,46,56,32);base(22,58,me,20);base(98,36,p>.55?me:N,p>.55?6:8);
+    if(p<.5){const q=Math.min(1,p/.42),fx=22+(98-22)*q,fy=52+(32-52)*q;x.strokeStyle='#fff';x.lineWidth=2;x.setLineDash([4,3]);x.beginPath();x.moveTo(22,52);x.lineTo(fx,fy);x.stroke();x.setLineDash([]);finger(fx,fy,(t*2)%1)}
+    else if(p<.55)stream(24,52,96,34,me,(t*.9)%1,5)}
+  else if(k==='multi'){const p=cyc(3.6);land(60,46,56,34);base(20,26,me,20);base(20,66,me,20);base(100,46,E,14);
+    const path=[[20,22],[20,62],[98,42]];if(p<.55){const q=p/.55*2;const seg=Math.min(1,Math.floor(q)),f=Math.min(1,q-seg),a=path[seg],b=path[seg+1],fx=a[0]+(b[0]-a[0])*f,fy=a[1]+(b[1]-a[1])*f;
+      x.strokeStyle='#fff';x.lineWidth=2;x.setLineDash([4,3]);x.beginPath();x.moveTo(...path[0]);if(seg)x.lineTo(...path[1]);x.lineTo(fx,fy);x.stroke();x.setLineDash([]);finger(fx,fy,(t*2)%1)}
+    else{stream(22,24,98,44,me,(t*.9)%1,5);stream(22,64,98,44,me,(t*.9+.5)%1,5)}}
+  else if(k==='ratio'){const hi=cyc(4)>.5;land(60,40,56,28);base(22,46,me,40);base(98,40,E,20);stream(24,44,96,38,me,(t*.8)%1,hi?10:5);
+    rr(36,64,48,15,7);x.fillStyle='#13202b';x.fill();lbl('병력 '+(hi?'100%':'50%'),60,71.5,'#ffd24a',8)}
+  else if(k==='gauge'){land(60,46,46,30);const p=cyc(4),f=Math.min(1,p*1.6);base(60,50,me,Math.round(f*40),null,1.35);
+    rr(42,64,36,5,2.5);x.fillStyle='#2b3034';x.fill();rr(42,64,36*f,5,2.5);x.fillStyle=f>=1?'#ffd24a':me;x.fill();
+    if(f>=1)for(let i=0;i<3;i++){const a=t*3+i*2.1;lbl('✦',60+Math.cos(a)*22,42+Math.sin(a)*14,'#ffe36b',9)}}
+  else if(k==='hq'){land(60,46,56,32);base(70,52,me,30,'hq',1.35);stream(8,20,64,42,E,(t*.8)%1,5);
+    if(Math.sin(t*5)>0)lbl('피해 ½',90,22,'#c8372d',9)}
+  else if(k==='build'){land(60,46,58,34);const tps=[['tur','포탑'],['air','공항'],['port','항구'],['dep','보급창']];
+    tps.forEach(([tp,n],i)=>{const bx=17+i*29,by=46+Math.sin(t*2+i)*1.5;base(bx,by,me,null,tp,1.05);lbl(n,bx,by+15,'#13202b',7.5)})}
+  else if(k==='speed'){land(60,46,56,30);const sp=[1,2,.5][Math.floor(t/1.6)%3];stream(14,50,106,50,me,(t*.5*sp)%1,6);
+    rr(44,12,32,16,6);x.fillStyle='#13202b';x.fill();lbl(sp+'x',60,20.5,sp<1?'#7fd0ff':'#fff',9)}
+  else if(k==='stars'){const p=cyc(3.6);for(let i=0;i<3;i++){const on=p>i*.25+.1,sc=on?1:.75;x.save();x.translate(30+i*30,40);x.scale(sc,sc);
+      x.fillStyle=on?'#ffd24a':'rgba(255,255,255,.25)';x.strokeStyle='#13202b';x.lineWidth=1.5;x.beginPath();for(let j=0;j<10;j++){const a=-Math.PI/2+j*Math.PI/5,r=j%2?5:12;x.lineTo(Math.cos(a)*r,Math.sin(a)*r)}x.closePath();x.fill();x.stroke();x.restore();
+      lbl(['승리','시간 안','무손실'][i],30+i*30,62,'#fff',8)}}
+  else if(k==='traits'){COUNTRIES.forEach((q,i)=>{const fx=12+(i%3)*36,fy=10+Math.floor(i/3)*38+Math.sin(t*3+i)*1.5;x.drawImage(FLAGS[q.id],fx,fy,26,17);x.strokeStyle='#fff';x.lineWidth=1;x.strokeRect(fx,fy,26,17);lbl(CT[q.id].n,fx+13,fy+25,'#fff',7)})}
+  else if(k==='neutral'){const p=cyc(3.2);land(60,46,54,32);const own=p>.62;
     if(p<.62)stream(26,52,90,38,me,(t*.9)%1,5);base(24,54,me,20-p*10);base(92,40,own?me:N,own?Math.min(9,(p-.62)*30):9-p*12)}
   else if(k==='tur'){land(60,46,56,32);x.setLineDash([3,3]);ring(60,26,24,'#ff8a80',.9);x.setLineDash([]);
     const p=(t*.5)%1;stream(16,62,104,58,me,p,8,(q,i)=>q>.35&&q<.7&&i%2===0&&q>.45);
@@ -1042,7 +1142,7 @@ function hit(b,o){
     b.capT=1;b.hitT=0;G.rings.push({x:b.x,y:b.y-6,r:4,life:.8,col:'#fff'});
     if(o===0)for(let k=0;k<22;k++){const a=-Math.PI/2+(Math.random()-.5)*2.2,s=140+Math.random()*160;G.parts.push({x:b.x,y:b.y-20,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1.3,col:['#ffd24a','#fff',col,'#ff8fb1','#8fe3ff'][k%5],sz:5,g:1,rot:Math.random()*6})}
     if(o===0){G.floats.push({x:b.x,y:b.y-34,t:'점령!',col:'#ffe36b',life:1});SFX.capture()}
-    else if(prev===0){G.shake=8;G.floats.push({x:b.x,y:b.y-34,t:'함락',col:'#ff6b6b',life:1});SFX.lost()}
+    else if(prev===0){tipEv('lost',b);G.shake=8;G.floats.push({x:b.x,y:b.y-34,t:'함락',col:'#ff6b6b',life:1});SFX.lost()}
   }else pop();
 }
 
@@ -1063,6 +1163,8 @@ function canTarget(id,t){const a=SKILLS[id].aim;
   if(a==='foe')return t.owner!==0;if(a==='own')return t.owner===0;
   if(a==='any')return t.owner!==0&&t.tp!=='hq'&&t.count<=(t.owner<0?25:15);return false}
 function useSkill(pi,id,t){
+  if(pi!==0&&id==='bomb'&&t&&t.owner===0)setTimeout(()=>tipEv('bomb',t),600);
+  if(pi!==0&&id==='shield'&&t)setTimeout(()=>tipEv('eshield',t),400);
   if(id==='bomb'){if(t.owner>=0)anger(t.owner,pi,18);const dmg=Math.max(5,t.count*.5)*(t.tp==='hq'?.5:1);t.count=Math.max(0,t.count-dmg);t.bump=1;
     for(let k=0;k<26;k++){const a=Math.random()*6.28,v=40+Math.random()*160;G.parts.push({x:t.x,y:t.y-8,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,col:k%3?'#ff9a3c':'#ffe08a'})}
     G.rings.push({x:t.x,y:t.y-8,r:6,life:1,col:'#ff7a2c'});G.shake=Math.max(G.shake,7);SFX.bomb()}
@@ -1178,6 +1280,7 @@ function sim(dt){
   const bon=G.players.map(()=>0);
   for(const b of G.bases)if(b.owner>=0&&b.tp==='dep'){const sup=b.owner===0&&G.cmd==='supply';bon[b.owner]=Math.min(sup?.75:.45,bon[b.owner]+(sup?.25:.15))}
   for(const s of G.sk)s.cd=Math.max(0,s.cd-dt);
+  G.tipChk=(G.tipChk||0)-dt;if(G.tipChk<=0){G.tipChk=.5;tipCheck()}
   G.players.forEach((p,i)=>{G.rush[i]=Math.max(0,G.rush[i]-dt);G.mob[i]=Math.max(0,G.mob[i]-dt);if(p.ai){p.bomb-=dt;p.shld-=dt;
     for(let j=0;j<p.gr.length;j++)if(p.gr[j])p.gr[j]*=Math.exp(-dt/110)}});
   for(const b of G.bases){
@@ -1203,7 +1306,7 @@ function sim(dt){
         if(tu){tu.dead=true;b.ang=Math.atan2(tu.y-(b.y-9),tu.x-b.x);
           G.shots.push({x1:b.x+Math.cos(b.ang)*18,y1:b.y-9+Math.sin(b.ang)*18,x2:tu.x,y2:tu.y,life:.12});
           for(let k=0;k<4;k++)G.parts.push({x:tu.x,y:tu.y,vx:(Math.random()-.5)*80,vy:(Math.random()-.5)*80,life:.6,col:'#ffe08a'});
-          b.fireT=[.7,.5,.38][b.lvl-1];if(b.owner===0||tu.o===0)pop();
+          b.fireT=[.7,.5,.38][b.lvl-1];if(b.owner===0||tu.o===0)pop();if(tu.o===0&&b.owner!==0)tipEv('turret',b);
         }else b.fireT=.1;
       }
     }
@@ -1281,6 +1384,7 @@ function fx(dt){
 
 function finish(win,why){
   if(G.over)return;
+  tipHide();
   if(G.demo){G.over=true;const g0=G;setTimeout(()=>{if(G===g0&&!$('title').hidden)startDemo()},2600);return}
   G.over=true;G.won=win;drag=null;hidePop();G.aim=null;
   G.slow=1.4;G.cam={x:G.lastCap.x,y:G.lastCap.y,z:1,tz:1.3};
@@ -1522,6 +1626,7 @@ function render(){
   if(G.aim){const ph=(performance.now()/400)%1;ctx.strokeStyle='#ffcf3f';ctx.lineWidth=3;ctx.setLineDash([6,5]);
     for(const b of G.bases)if(canTarget(G.aim,b)){circ(b.x,b.y-6,26+ph*8);ctx.stroke()}ctx.setLineDash([])}
   for(const b of [...G.bases].sort((a,c)=>a.y-c.y))drawBase(b,hl.has(b));
+  tipDraw();
   ctx.font='800 11px "Noto Sans KR",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
   for(const b of G.bases){if(G.demo||b.owner!==0||!b.inc)continue;const lb='⚠ '+b.inc,w=ctx.measureText(lb).width+10,px=b.x+20,py=b.y-34,pu=b.danger?1+.1*Math.sin(performance.now()/100):1;
     ctx.save();ctx.translate(px,py);ctx.scale(pu,pu);rr(-w/2,-8,w,16,8);ctx.fillStyle=b.danger?'#e0453a':'rgba(20,30,38,.85)';ctx.fill();ctx.strokeStyle=b.danger?'#fff':'#ff9a8a';ctx.lineWidth=1.5;ctx.stroke();
@@ -1594,7 +1699,7 @@ cv.addEventListener('pointerdown',e=>{
   if(G.tut&&G.tut.hold){tutNext();return}
   const p=toWorld(e),b=baseAt(p,Math.max(G.aim?40:48,(G.aim?32:40)/G.sc));
   if(G.aim){const s=G.sk.find(x=>x.id===G.aim);
-    if(b&&canTarget(G.aim,b)){useSkill(0,G.aim,b);s.cd=s.max}else toast('여기엔 쓸 수 없어요');
+    if(b&&canTarget(G.aim,b)){useSkill(0,G.aim,b);s.cd=s.max;G.skUsed=true}else toast('여기엔 쓸 수 없어요');
     G.aim=null;updSkb();return}
   if(popBase&&b!==popBase)hidePop();
   if(b&&b.owner===0){drag={sel:[b],x:p.x,y:p.y,sx:p.x,sy:p.y,moved:false,t:b,id:e.pointerId};buzz(8);try{cv.setPointerCapture(e.pointerId)}catch(_){}}
@@ -1623,7 +1728,7 @@ cv.addEventListener('pointercancel',()=>{drag=null});
 cv.addEventListener('contextmenu',e=>{e.preventDefault();if(drag)drag=null;if(G&&G.aim){G.aim=null;updSkb()}});
 
 /* ---------- popup ---------- */
-function showPop(b){popBase=b;renderPop();$('pop').hidden=false;placePop()}
+function showPop(b){popBase=b;if(G)G.popUsed=true;renderPop();$('pop').hidden=false;placePop()}
 function hidePop(){popBase=null;$('pop').hidden=true}
 function renderPop(){
   const b=popBase;if(!b)return;
@@ -1727,6 +1832,7 @@ $('cmapI').addEventListener('click',e=>{const b=e.target.closest('.nd');if(!b)re
   if(n>prog.unlocked){toast('🔒 스테이지 '+(n-1)+'을 깨면 열려',1400);tone(200,.08,'square',.03);return}
   tone(700,.05,'triangle',.05);campPick=n;selStage=n;buildCamp(false)});
 $('shX').onclick=()=>{$('sheet').hidden=true;if(!$('title').hidden)buildTitle()};
+$('bTips').onclick=()=>{prog.tipsOff=!prog.tipsOff;save();updTipBtn()};$('bTipR').onclick=()=>{prog.tips={};save();toast('팁을 처음부터 다시 보여줄게',1400)};
 $('pRes').onclick=resumeGame;$('pSet').onclick=()=>openSheet('set');$('pHelp').onclick=()=>openSheet('help');
 $('pRetry').onclick=()=>{$('pause').hidden=true;$('bRetry').onclick()};
 $('pQuit').onclick=showTitle;
@@ -1737,7 +1843,7 @@ $('bMenu').onclick=pauseGame;
 $('bAuto').onclick=()=>{if(!G)return;G.autoDef=!G.autoDef;prog.autoDef=G.autoDef;save();updAuto();toast(G.autoDef?'자동 방어 켬':'자동 방어 끔',1200)};
 function updAuto(){$('bAuto').classList.toggle('on',!!(G&&G.autoDef))}
 $('bSpeed').onclick=()=>{if(!G)return;G.speed=G.speed===1?2:G.speed===2?.5:1;$('bSpeed').textContent=G.speed+'x';$('bSpeed').classList.toggle('slow',G.speed<1);tone(G.speed>1?880:G.speed<1?330:550,.06,'triangle',.04)};
-const setRatio=()=>{ratio=ratio===.5?1:.5;$('bRatio').innerHTML=`병력 <b>${ratio*100}%</b>`};
+const setRatio=()=>{if(G)G.ratioUsed=true;ratio=ratio===.5?1:.5;$('bRatio').innerHTML=`병력 <b>${ratio*100}%</b>`};
 $('bRatio').onclick=setRatio;
 const cycSnd=k=>{prog.snd=Object.assign({sfx:2,mus:2},prog.snd||{});prog.snd[k]=(prog.snd[k]+1)%4;save();audio();applyVol();
   if(k==='mus'){if(prog.snd.mus)setMusic(musPick());else MUS.mode='off'}else tone(660,.08,'triangle',.06);buildMenu()};
@@ -1751,7 +1857,7 @@ function pressSkill(i){
   if(G.aim===s.id){G.aim=null;updSkb();return}
   if(s.cd>0){toast(SKILLS[s.id].n+' 준비 중 · '+Math.ceil(s.cd)+'초');return}
   hidePop();
-  if(!SKILLS[s.id].aim){useSkill(0,s.id);s.cd=s.max;toast(SKILLS[s.id].n+' 발동!')}
+  if(!SKILLS[s.id].aim){useSkill(0,s.id);s.cd=s.max;G.skUsed=true;toast(SKILLS[s.id].n+' 발동!')}
   else{G.aim=s.id;toast(SKILLS[s.id].aim==='own'?'보호할 내 기지를 탭하세요':'대상 기지를 탭하세요',2500)}
   updSkb();
 }
