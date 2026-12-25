@@ -94,6 +94,14 @@ h3{font-size:14px;font-weight:900;margin:14px 0 6px;color:#4a5a63}
 #pop .t{font-family:"Black Han Sans";font-size:17px;text-align:center}
 #pop button{background:var(--acc);color:var(--ink);font-size:14px}
 #pop button.alt{background:#e7e3d6}
+#tut{display:block;position:fixed;left:12px;right:12px;bottom:88px;z-index:9;background:var(--paper);border-radius:16px;padding:12px 14px 10px;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:460px;margin:0 auto;border:3px solid #ffcf3f;animation:tutIn .35s cubic-bezier(.2,1.3,.4,1)}
+#tut.top{bottom:auto;top:64px}
+#tut p{margin:0 0 8px;font-size:16px;line-height:1.45;color:var(--ink)}#tut p b{color:#b5531a}#tut small{color:#5a6a73}
+#tut .tr{width:100%;display:flex;justify-content:space-between;gap:8px}#tut .tr button{min-height:38px;white-space:nowrap;width:auto;flex:none}#tutSkip{font-size:13px;background:transparent;color:#7a8a93;padding:0 6px}#tutNext{background:var(--acc);color:var(--ink);margin-left:auto}
+@keyframes tutIn{from{transform:translateY(14px);opacity:0}}
+body.tutOn #bAuto,body.tutOn #skb{display:none}
+#menu.first .tabs,#menu.first section,#menu.first details,#menu.first #stInfo{display:none}
+#bSkipT{display:none;background:transparent;color:#6a7a83;font-size:14px;text-decoration:underline;min-height:36px}#menu.first #bSkipT{display:block;margin:6px auto 0}
 #toast{position:fixed;top:64px;left:50%;transform:translate(-50%,-10px);background:rgba(20,40,52,.88);color:#fff;padding:8px 16px;border-radius:999px;font-weight:700;opacity:0;transition:.25s;z-index:7;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;font-size:15px}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 .ov{position:fixed;inset:0;z-index:10;background:rgba(12,34,48,.72);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
@@ -135,6 +143,7 @@ details ul{margin:6px 0 0;padding-left:20px}
 <div id="bottom" hidden><button id="bAuto" aria-label="자동 방어">🛡 자동</button><button id="bRatio">병력 <b>50%</b></button><div id="skb"></div></div>
 <div id="pop" hidden></div>
 <div id="toast"></div>
+<div id="tut" hidden><p id="tutP"></p><div class="tr"><button id="tutSkip" class="ghost">건너뛰기</button><button id="tutNext">다음</button></div></div>
 <div id="intro" hidden><div class="ib"><div id="iT"></div><div id="iV"></div><div id="iM"></div></div></div>
 
 <div id="menu" class="ov">
@@ -179,9 +188,12 @@ details ul{margin:6px 0 0;padding-left:20px}
       <button id="bResume" class="ghost" hidden>계속하기</button>
       <button id="bPlay" class="big">출격</button>
     </div>
+    <div class="row" style="margin:0"><button id="bSkipT">훈련 건너뛰고 바로 시작</button>
+    </div>
     <div class="row" style="margin-top:8px"><button id="bSfx" class="ghost">효과음 보통</button><button id="bMus" class="ghost">음악 보통</button></div>
     <details>
       <summary>게임 방법</summary>
+      <button id="bTut" class="ghost" style="margin:8px 0">훈련 작전 다시 하기</button>
       <ul>
         <li>내 기지에서 다른 기지로 <b>끌어서</b> 병력을 보냅니다. 끄는 도중 다른 내 기지를 지나가면 함께 보냅니다.</li>
         <li>도착한 병력은 1:1로 상쇄되고, 0 아래로 떨어지면 점령됩니다.</li>
@@ -350,6 +362,7 @@ function fixProg(){
   prog.cmds=Array.isArray(prog.cmds)?prog.cmds:['none'];if(!prog.cmds.includes(prog.cmd))prog.cmd='none';
   prog.load=(Array.isArray(prog.load)?prog.load:[]).filter(k=>SKILLS[k]&&skillOpen(k)).slice(0,3);
   if(!prog.load.length)prog.load=['bomb','shield'];
+  if(prog.tut==null)prog.tut=prog.unlocked>1||Object.keys(prog.best).length>0||prog.gold>0;
 }
 try{const s=JSON.parse(localStorage.getItem('gukga-prog')||'null');if(s)prog=Object.assign(prog,s)}catch(e){}
 const save=()=>{try{localStorage.setItem('gukga-prog',JSON.stringify(prog))}catch(e){}};
@@ -458,11 +471,12 @@ function newGame(stage,opt={}){
   const portrait=innerHeight>=innerWidth*0.9;
   const W=portrait?600:1000,H=portrait?1000:640;
   const R=rng(opt.seed??({13:5550123})[stage]??stage*7919+13);
-  const nAI=opt.nAI??Math.min(1+Math.floor((stage-1)/3),4);
-  const nB=Math.min(8+stage+nAI,22);
+  const tut=mode==='tut';
+  const nAI=tut?1:opt.nAI??Math.min(1+Math.floor((stage-1)/3),4);
+  const nB=tut?TUT_LAYOUT.length:Math.min(8+stage+nAI,22);
   const top=portrait?120:100,bot=H-(portrait?110:80);
-  const minD=Math.sqrt(W*(bot-top)/nB)*0.66;
-  const pts=[];
+  const minD=Math.sqrt(W*(bot-top)/nB)*(tut?0.5:0.66);
+  const pts=tut?tutLayout(W,H,top,bot,portrait):[];
   for(let t=0;t<9000&&pts.length<nB;t++){
     const x=55+R()*(W-110),y=top+R()*(bot-top);
     if(pts.every(p=>Math.hypot(p.x-x,p.y-y)>minD))pts.push({x,y});
@@ -491,6 +505,7 @@ function newGame(stage,opt={}){
     const me0=starts.reduce((a,b)=>iso(b)>iso(a)?b:a);
     starts.splice(starts.indexOf(me0),1);starts.unshift(me0);
   }
+  if(tut){starts.length=0;starts.push(bases[0],bases[4])}
   starts.forEach((b,k)=>{b.owner=k;b.count=k?Math.min(32,Math.round(10+stage*1.2+Math.max(0,stage-9)*0.8))+(has('under')?10:0):Math.round((20+prog.up.start*3+(prog.cmd==='drill'?12:0))*(has('under')?.5:1));b.lvl=1;b.tp='hq'});
 
   // land grid
@@ -547,8 +562,75 @@ function newGame(stage,opt={}){
   $('iM').textContent=mods.map(m=>MODS[m].n+': '+MODS[m].d).join(' · ');
   $('intro').hidden=false;
   const g0=G;
+  if(tut){players[1].ai='훈련 상대';$('iV').innerHTML=chip(players[0])+'<span class="vs">VS</span>'+chip(players[1]);$('iM').textContent='기본 조작을 배워보자';tutSetup()}else tutEnd();
   if(mode==='camp'&&TIPS[stage])setTimeout(()=>{if(G===g0&&!G.over)toast(TIPS[stage],3600)},2600);
   tone(392,.12,'triangle',.05);tone(523,.12,'triangle',.05,0,.12);tone(659,.22,'triangle',.05,0,.24);
+}
+
+/* ---------- tutorial (훈련 작전) ---------- */
+// fixed tiny map, in normalized coords: u across, v from the player (0) toward the enemy (1)
+const TUT_LAYOUT=[{u:.5,v:.05,own:0,n:20},{u:.24,v:.32,own:-1,n:6},{u:.76,v:.34,own:-1,n:9},{u:.5,v:.6,own:-1,n:12},{u:.5,v:.93,own:1,n:8}];
+function tutLayout(W,H,top,bot,portrait){return TUT_LAYOUT.map(p=>portrait?{x:70+p.u*(W-140),y:bot-30-p.v*(bot-top-60)}:{x:90+p.v*(W-180),y:top+30+(1-p.u)*(bot-top-60)})}
+function tutSetup(){
+  const B=G.bases;TUT_LAYOUT.forEach((p,i)=>{const b=B[i];b.owner=p.own;b.count=p.n;b.tp=p.own>=0?'hq':'bar';b.lvl=1});
+  const E=G.players[1];E.next=Infinity;E.bomb=Infinity;E.shld=Infinity;
+  G.autoDef=false;G.sk=[];buildSkb();G.trOn=false;
+  G.tut={step:-1,t:0,hold:false,dim:0,hl:[],hand:null,miss:0};
+  $('tut').hidden=false;document.body.classList.add('tutOn');
+  tutGo(0);
+}
+const TB=()=>G.bases;
+function tutSay(html,btn){
+  $('tutP').innerHTML=html;const b=$('tutNext');b.hidden=!btn;if(btn)b.textContent=btn;
+  // keep the text box away from the highlighted spot
+  const ys=G.tut.hl.map(b=>G.oy+b.y*G.sc);let low=true;if(ys.length){const mn=Math.min(...ys),mx=Math.max(...ys);low=(innerHeight-mx)>=mn}
+  $('tut').classList.toggle('top',!low);
+}
+function tutGo(s){
+  const T=G.tut,B=TB();T.step=s;T.t=0;T.hand=null;T.hl=[];T.dim=0;T.hold=false;
+  if(s===0){T.hold=true;T.dim=.62;T.hl=[B[0]];tutSay('이게 <b>내 수도</b>야.<br>옆의 숫자는 <b>병력</b>이고, 시간이 지나면 저절로 늘어나.','다음')}
+  if(s===1){T.dim=.45;T.hl=[B[0],B[1]];T.hand=[B[0],B[1]];tutSay('수도를 <b>누른 채 끌어서</b><br>회색 <b>중립 기지</b>에 놓아봐.')}
+  if(s===2){tutSay('병력의 <b>절반</b>이 출발했어.<br>상대 숫자보다 많이 도착하면 <b>점령!</b>')}
+  if(s===3){T.dim=.4;T.hl=[B[0],B[1],B[2]];T.hand=[B[0],B[1],B[2]];tutSay('점령한 기지도 병력을 만들어.<br>이번엔 수도에서 시작해 <b>내 기지를 지나가게</b> 끌어봐. 지나간 기지도 <b>같이 출발</b>해.')}
+  if(s===4){tutSay('좋아! 여러 기지에서 한 번에 공격할 수 있어.')}
+  if(s===5){const E=B[4],tg=B.filter(b=>b.owner===0&&b.tp!=='hq').sort((a,c)=>dist(a,E)-dist(c,E))[0]||B[0];
+    E.count=Math.max(E.count,28);send(E,tg,18);T.target=tg;tutSay('...')}
+  if(s===6){T.hold=true;T.dim=.55;T.hl=[T.target];tutSay('<b>적이 공격해 온다!</b><br>⚠ 숫자는 다가오는 적 병력이야. 근처 기지에서 병력을 보내 <b>막아</b>.','막으러 가기')}
+  if(s===7){tutSay('적 공격을 막아내자! ⚠가 사라질 때까지 버텨.')}
+  if(s===8){T.hold=true;T.dim=.6;T.hl=[B[4]];tutSay('저기 <b>적 수도</b>가 보이지? (큰 건물)<br><b>적 수도를 점령하면 승리</b>야. 병력을 모아서 공격해!','출격!')}
+  if(s===9){tutSay('목표: <b>적 수도 점령</b><br><small>한 번에 부족하면 여러 기지에서 모아 보내</small>')}
+}
+function tutNext(){const T=G&&G.tut;if(!T)return;tone(660,.06,'triangle',.05);
+  if(T.step===0)tutGo(1);else if(T.step===6)tutGo(7);else if(T.step===8)tutGo(9)}
+function tutEvent(k,d){const T=G&&G.tut;if(!T||G.over)return;
+  if(k==='send'){if(T.step===1)tutGo(2);
+    else if(T.step===3){if(d.multi)tutGo(4);else{T.miss++;tutSay('이번엔 손가락이 <b>내 기지 위를 지나가게</b> 끌어봐. 지나간 기지가 같이 출발해.')}}}}
+function tutTick(dt){const T=G&&G.tut;if(!T||G.over||T.hold)return;T.t+=dt;const B=TB();
+  const mine=B.filter(b=>b.owner===0).length;
+  const busy=G.units.some(u=>u.o===0)||B.some(b=>b.owner===0&&b.q.length);
+  if(T.step===2){if(B[1].owner===0||mine>=2){if(T.t>.6)tutGo(3)}
+    else if(T.t>2&&!busy){T.step=1;T.dim=.45;T.hl=[B[0],B[1]];T.hand=[B[0],B[1]];tutSay('병력이 <b>모자랐어</b>. 조금 모아서 다시 보내봐.')}}
+  if(T.step===3&&mine<2)tutGo(1);
+  if(T.step===4&&T.t>2.5)tutGo(5);
+  if(T.step===5&&(G.units.some(u=>u.o===1)&&T.t>1.1))tutGo(6);
+  if(T.step===7){const inc=G.units.some(u=>u.o===1&&u.t.owner===0)||B.some(b=>b.owner===1&&b.q.some(q=>q.t.owner===0));if(!inc&&T.t>1)tutGo(8)}
+}
+function tutEnd(){document.body.classList.remove('tutOn');$('tut').hidden=true}
+function tutSkip(){prog.tut=true;save();tutEnd();$('end').hidden=true;selStage=1;newGame(1)}
+// overlay: dim everything except the highlighted bases, plus a ghost finger showing the drag
+function tutDraw(cw,ch){const T=G.tut;if(!T||G.over)return;const now=performance.now()/1000;
+  const S=b=>({x:G.ox+b.x*G.sc,y:G.oy+(b.y-6)*G.sc}),r=46*Math.max(.8,G.sc);
+  if(T.dim>0){ctx.save();ctx.beginPath();ctx.rect(0,0,cw,ch);for(const b of T.hl){const p=S(b);ctx.moveTo(p.x+r,p.y);ctx.arc(p.x,p.y,r,0,Math.PI*2,true)}
+    ctx.fillStyle=`rgba(5,14,20,${T.dim})`;ctx.fill('evenodd');ctx.restore();
+    for(const b of T.hl){const p=S(b);ctx.strokeStyle=`rgba(255,226,110,${.6+.4*Math.sin(now*5)})`;ctx.lineWidth=3;ctx.setLineDash([7,6]);ctx.lineDashOffset=-now*20;ctx.beginPath();ctx.arc(p.x,p.y,r-3,0,Math.PI*2);ctx.stroke();ctx.setLineDash([])}}
+  if(T.hand&&!drag){const pts=T.hand.map(S),cyc=2.4,k=(now%cyc)/cyc,mv=Math.min(1,Math.max(0,(k-.15)/.6));
+    let L=0;const seg=[];for(let i=1;i<pts.length;i++){const l=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);seg.push(l);L+=l}
+    let d=mv*L,i=0;while(i<seg.length-1&&d>seg[i]){d-=seg[i];i++}
+    const a=pts[i],b=pts[i+1],f=seg[i]?Math.min(1,d/seg[i]):0,hx=a.x+(b.x-a.x)*f,hy=a.y+(b.y-a.y)*f;
+    const al=k<.1?k/.1:k>.85?Math.max(0,(1-k)/.15):1;ctx.save();ctx.globalAlpha=al;
+    ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=4;ctx.setLineDash([2,9]);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);for(let j=1;j<=i;j++)ctx.lineTo(pts[j].x,pts[j].y);ctx.lineTo(hx,hy);ctx.stroke();ctx.setLineDash([]);
+    const press=k>.1&&k<.8;circ(hx,hy,press?15:19);ctx.fillStyle='rgba(255,255,255,.35)';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();
+    ctx.font='34px sans-serif';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText('👆',hx+4,hy+(press?2:6));ctx.restore()}
 }
 
 /* ---------- territory ---------- */
@@ -913,7 +995,11 @@ function finish(win,why){
   let gold=0,stars=-1,conds=[],extra='',desc;
   MUS.mode='off';MUS.hold=performance.now()+3500;if(win)SFX.win();else SFX.lose();setTimeout(()=>{if(sndLv('mus'))setMusic(musPick())},3500);
   const lose=`${me}의 ${why==='hq'?'수도가 함락되었습니다':why==='sur'?'세력이 밀려 항복했습니다':'마지막 기지가 무너졌습니다'}. 버틴 시간 ${fmt(t)}.`;
-  if(G.mode==='camp'){
+  tutEnd();
+  if(G.mode==='tut'){
+    if(win){const first=!prog.tut;prog.tut=true;gold=first?20:0;desc='훈련 완료! 이제 진짜 전쟁이야. 스테이지 1로 출격하자.'}
+    else desc='괜찮아, 다시 해보자. 병력을 넉넉히 모아서 보내봐.';
+  }else if(G.mode==='camp'){
     const k='s'+G.stage,par=parOf(G.stage),first=win&&!prog.best[k],before=prog.unlocked;
     conds=[['승리',win],['목표 시간 '+fmt(par)+' 안에 승리',win&&t<=par],['기지를 뺏기지 않고 승리',win&&G.lost===0]];
     if(win){
@@ -942,7 +1028,7 @@ function finish(win,why){
   }
   prog.gold+=gold;save();
   setTimeout(()=>{
-    $('endT').textContent=win?'승리':'패배';$('endT').className=win?'win':'lose';
+    $('endT').textContent=G.mode==='tut'?(win?'훈련 완료':'다시 도전'):win?'승리':'패배';$('endT').className=win?'win':'lose';
     $('endS').innerHTML=stars>=0?[0,1,2].map(i=>`<span class="${i<stars?'':'off'}">${i<stars?'★':'☆'}</span>`).join(''):'';
     $('endD').textContent=desc;
     $('endL').innerHTML=conds.map(c=>`<li class="${c[1]?'ok':''}">${G.mode==='camp'?(c[1]?'★ ':'☆ '):''}${c[0]}</li>`).join('');
@@ -955,7 +1041,7 @@ function finish(win,why){
     setTimeout(()=>{if(G!==g0)return;if(!gold){$('endG').textContent=extra.replace(/^ · /,'');return}
       const t0=performance.now(),dur=700;const step=()=>{if(G!==g0)return;const k=Math.min(1,(performance.now()-t0)/dur),v=Math.round(gold*k*(2-k));
         $('endG').textContent=`+${v} G`+(k>=1?extra:'');if(k<1){if(Math.random()<.5)tone(1200+v%7*60,.03,'square',.012);requestAnimationFrame(step)}else tone(1568,.18,'triangle',.05)};step()},d+150);
-    $('bNext').hidden=!(win&&G.mode==='camp'&&G.stage<MAXST);
+    $('bNext').hidden=!(win&&(G.mode==='tut'||G.mode==='camp'&&G.stage<MAXST));$('bNext').textContent=G.mode==='tut'?'실전 출격':'다음';
     $('bRetry').textContent=G.mode==='quick'?'새 지도':'다시';
   },1500);
 }
@@ -1194,6 +1280,7 @@ function render(){
     ctx.font='38px "Black Han Sans",sans-serif';ctx.lineWidth=7;ctx.strokeStyle=sh(B.col,.55);ctx.strokeText(B.t,B.fid?20:0,0);ctx.fillStyle='#fff';ctx.fillText(B.t,B.fid?20:0,0);
     if(B.fid){const tw=ctx.measureText(B.t).width;ctx.save();ctx.globalAlpha=.9;ctx.translate(20-tw/2-46,-14);drawFlag(B.fid,0,0,40,27,1.8,0);ctx.restore()}ctx.restore();
     ctx.font='700 13px "Noto Sans KR",sans-serif';ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillText(B.sub,cw/2,y0+22);ctx.restore()}
+  if(G.tut&&G.intro<=0)tutDraw(cw,ch);
   if(G.mode==='camp'&&G.stage===1&&!G.sent&&!G.over&&G.intro<=0){
     ctx.textAlign='center';ctx.font='700 16px "Noto Sans KR",sans-serif';
     const msg='내 기지를 눌러 끌어서 다른 기지로 놓아보세요';
@@ -1210,6 +1297,7 @@ cv.addEventListener('pointerdown',e=>{
   if(!G||G.over||G.paused)return;
   if(!e.isPrimary||drag)return;
   if(G.intro>0){G.intro=0;$('intro').hidden=true;return}
+  if(G.tut&&G.tut.hold){tutNext();return}
   const p=toWorld(e),b=baseAt(p,Math.max(G.aim?40:48,(G.aim?32:40)/G.sc));
   if(G.aim){const s=G.sk.find(x=>x.id===G.aim);
     if(b&&canTarget(G.aim,b)){useSkill(0,G.aim,b);s.cd=s.max}else toast('여기엔 쓸 수 없어요');
@@ -1234,7 +1322,7 @@ function endDrag(e){
   if(!t){toast('놓은 곳에 기지가 없어요',800);return}
   const ss=d.sel.filter(s=>s!==t&&s.owner===0);
   let any=false;for(const s of ss){const n=Math.floor(s.count*ratio);if(n>=1){send(s,t,n);any=true}}
-  if(any){G.sent=true;tone(440,.07,'square',.03,1.6)}
+  if(any){G.sent=true;tone(440,.07,'square',.03,1.6);tutEvent('send',{multi:ss.length>=2})}
 }
 cv.addEventListener('pointerup',endDrag);
 cv.addEventListener('pointercancel',()=>{drag=null});
@@ -1299,7 +1387,8 @@ function buildMenu(){
     <div>${today?'오늘 최고 기록 '+fmt(today):'오늘 아직 클리어 전'} · 연속 ${streak()}일</div>
     <div class="note">오늘의 첫 승리에 100 G (연속 하루마다 +10 G, 최대 200 G)</div>
     <div class="week">${wk.map(([d,w])=>`<div><i class="${w?'w':''}">${w?'✓':''}</i>${'일월화수목금토'[d.getDay()]}</div>`).join('')}</div>`;
-  $('bPlay').textContent=mode==='daily'?'일일 도전 출격':mode==='quick'?'빠른 대전 출격':'출격';
+  $('bPlay').textContent=!prog.tut?'훈련 시작':mode==='daily'?'일일 도전 출격':mode==='quick'?'빠른 대전 출격':'출격';
+  $('menu').classList.toggle('first',!prog.tut);
   const n=selStage;
   $('stInfo').textContent=`스테이지 ${n} · 적 ${nAIof(n)}개국 · 목표 시간 ${fmt(parOf(n))}${prog.best['s'+n]?' · 최고 기록 '+fmt(prog.best['s'+n]):''}`;
   $('skl').innerHTML=Object.entries(SKILLS).map(([k,v])=>{const open=skillOpen(k),on=prog.load.includes(k);
@@ -1328,9 +1417,13 @@ $('cmdl').addEventListener('click',e=>{const b=e.target.closest('[data-cmd]');if
 $('upl').addEventListener('click',e=>{const b=e.target.closest('[data-up]');if(!b||b.disabled)return;const k=b.dataset.up,l=prog.up[k],pr=upPrice(l);
   if(l>=UPS[k].max||prog.gold<pr)return;prog.gold-=pr;prog.up[k]++;save();tone(660,.1,'triangle',.05);tone(990,.15,'triangle',.05,0,.1);buildMenu()});
 $('bPlay').onclick=()=>{$('menu').hidden=true;hidePop();
-  if(mode==='quick')newGame(DIFF[qDf][1],{mode:'quick',seed:(Math.random()*1e9)|0,nAI:qAI,label:'빠른 대전 · '+DIFF[qDf][0]});
+  if(!prog.tut)newGame(0,{mode:'tut',label:'훈련 작전'});
+  else if(mode==='quick')newGame(DIFF[qDf][1],{mode:'quick',seed:(Math.random()*1e9)|0,nAI:qAI,label:'빠른 대전 · '+DIFF[qDf][0]});
   else if(mode==='daily'){const d=dailyCfg();newGame(d.stage,d.opt)}
   else newGame(selStage)};
+$('bSkipT').onclick=()=>{prog.tut=true;save();$('menu').hidden=true;selStage=1;newGame(1)};
+$('tutNext').onclick=tutNext;$('tutSkip').onclick=tutSkip;
+$('bTut').onclick=()=>{$('menu').hidden=true;hidePop();newGame(0,{mode:'tut',label:'훈련 작전'})};
 $('bResume').onclick=()=>{$('menu').hidden=true;if(G)G.paused=false};
 $('bMenu').onclick=()=>{if(!G)return;$('intro').hidden=true;G.intro=0;G.paused=true;drag=null;G.aim=null;hidePop();buildMenu();$('menu').hidden=false};
 $('bAuto').onclick=()=>{if(!G)return;G.autoDef=!G.autoDef;prog.autoDef=G.autoDef;save();updAuto();toast(G.autoDef?'자동 방어 켬':'자동 방어 끔',1200)};
@@ -1370,7 +1463,7 @@ function frame(t){
   const dt=Math.min(.05,(t-last)/1000);last=t;
   if(G&&!G.paused){
     if(G.intro>0){G.intro-=dt;if(G.intro<=0)$('intro').hidden=true}
-    else if(!G.over){if(G.speed<1)sim(dt*G.speed);else for(let i=0;i<G.speed;i++)sim(dt)}
+    else if(!G.over&&!(G.tut&&G.tut.hold)){if(G.speed<1)sim(dt*G.speed);else for(let i=0;i<G.speed;i++)sim(dt);tutTick(dt)}
     if(G.slow>0)G.slow-=dt;
     fx(dt*(G.slow>0?.35:1)*Math.min(1,G.speed));
   }
