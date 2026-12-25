@@ -106,6 +106,8 @@ h2{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:20px;margin
 .grid.st{grid-template-columns:repeat(5,minmax(0,1fr))}
 .cty{background:#efebe0;color:var(--ink);display:flex;align-items:center;gap:6px;padding:8px;font-size:13.5px;white-space:nowrap;letter-spacing:-.3px;border:3px solid transparent;text-align:left}
 .cty i{width:16px;height:16px;border-radius:5px;flex:none}
+.fl{width:24px;height:16px;border-radius:3px;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.18);object-fit:cover}
+#iV .ch .fl{width:27px;height:18px;vertical-align:-3px;margin-right:6px;box-shadow:0 0 0 1.5px rgba(255,255,255,.8)}
 .cty.on{border-color:var(--ink);background:#fff}
 .stg{background:#efebe0;color:var(--ink);padding:0;font-size:17px;border:3px solid transparent}
 .stg.on{border-color:var(--ink);background:var(--acc)}
@@ -235,6 +237,50 @@ const COUNTRIES=[
   {id:'ru',name:'러시아',color:'#e8782c'},
 ];
 const NEUTRAL='#bdbab0';
+/* ---------- flags (drawn once into 120x80 canvases) ---------- */
+const FLAGS={},FLAGURL={};
+function star5(x,cx,cy,r,rot=0){x.beginPath();for(let i=0;i<10;i++){const a=rot-Math.PI/2+i*Math.PI/5,q=i%2?r*.382:r;x.lineTo(cx+Math.cos(a)*q,cy+Math.sin(a)*q)}x.closePath();x.fill()}
+const FLAGDRAW={
+  jp(x){x.fillStyle='#fff';x.fillRect(0,0,120,80);x.fillStyle='#bc002d';x.beginPath();x.arc(60,40,24,0,7);x.fill()},
+  ru(x){[['#fff',0],['#0039a6',1],['#d52b1e',2]].forEach(([c,i])=>{x.fillStyle=c;x.fillRect(0,i*80/3,120,80/3+.5)})},
+  cn(x){x.fillStyle='#de2910';x.fillRect(0,0,120,80);x.fillStyle='#ffde00';star5(x,20,20,12);
+    for(const [sx,sy] of[[40,8],[48,16],[48,28],[40,36]])star5(x,sx,sy,4,Math.atan2(20-sy,20-sx)+Math.PI/2)},
+  us(x){for(let i=0;i<13;i++){x.fillStyle=i%2?'#fff':'#b22234';x.fillRect(0,i*80/13,120,80/13+.5)}
+    const ch=80*7/13;x.fillStyle='#3c3b6e';x.fillRect(0,0,48,ch);x.fillStyle='#fff';
+    for(let r=0;r<9;r++)for(let c=0;c<(r%2?5:6);c++)star5(x,4+c*8+(r%2?4:0),3.2+r*(ch-6.4)/8,1.9)},
+  kr(x){x.fillStyle='#fff';x.fillRect(0,0,120,80);const r=20,a=Math.atan2(80,120);
+    x.save();x.translate(60,40);x.rotate(a);
+    x.fillStyle='#0047a0';x.beginPath();x.arc(0,0,r,0,7);x.fill();
+    x.fillStyle='#cd2e3a';x.beginPath();x.arc(0,0,r,Math.PI,0);x.fill();
+    x.beginPath();x.arc(-r/2,0,r/2,0,7);x.fill();x.fillStyle='#0047a0';x.beginPath();x.arc(r/2,0,r/2,0,7);x.fill();x.restore();
+    // trigrams: true = solid bar (inner -> outer)
+    const T=[[[1,1,1],Math.PI+a],[[0,1,0],-a],[[1,0,1],Math.PI-a],[[0,0,0],a]];
+    x.fillStyle='#000';
+    for(const [bars,ang] of T){x.save();x.translate(60+Math.cos(ang)*37,40+Math.sin(ang)*37);x.rotate(ang+Math.PI/2);
+      bars.forEach((s,i)=>{const yy=(i-1)*6.4-1.8;if(s)x.fillRect(-10,yy,20,3.6);else{x.fillRect(-10,yy,8.8,3.6);x.fillRect(1.2,yy,8.8,3.6)}});x.restore()}},
+  chumo(x){const gold='#d9b25a',gl='#f3d98a';
+    x.fillStyle='#14306b';x.fillRect(0,0,120,80);
+    // golden crescent ring
+    x.fillStyle=gold;for(const s of[-1,1]){x.beginPath();x.arc(60,38,28,s<0?Math.PI*.6:-Math.PI*.4,s<0?Math.PI*1.4:Math.PI*.4);x.arc(60-s*6,38,24,s<0?Math.PI*1.36:Math.PI*.36,s<0?Math.PI*.64:-Math.PI*.36,true);x.closePath();x.fill()}
+    // leaves
+    x.fillStyle='#fff';for(const s of[-1,1])for(let i=0;i<3;i++){x.save();x.translate(60+s*(34+i*6),46-i*9);x.rotate(s*(.9-i*.35));x.beginPath();x.ellipse(0,0,4.2,1.6,0,0,7);x.fill();x.restore()}
+    // white swirl
+    x.fillStyle='#fff';x.beginPath();x.arc(60,34,12,Math.PI*.05,Math.PI*1.05);x.arc(57,32,9.5,Math.PI*1.1,Math.PI*.02,true);x.closePath();x.fill();
+    // candle + flame
+    x.fillStyle=gold;x.fillRect(56.5,20,7,11);x.fillStyle=gl;x.fillRect(56.5,20,7,2);
+    x.fillStyle='#ffcf6a';x.beginPath();x.moveTo(60,8);x.quadraticCurveTo(66,15,60,19);x.quadraticCurveTo(54,15,60,8);x.fill();
+    x.fillStyle='#fff';x.beginPath();x.moveTo(60,12);x.quadraticCurveTo(62.5,15.5,60,17.5);x.quadraticCurveTo(57.5,15.5,60,12);x.fill();
+    // lotus
+    x.strokeStyle=gold;x.lineWidth=1;
+    for(const [ang,len,w] of[[-1.2,12,3.8],[1.2,12,3.8],[-.6,15,4.4],[.6,15,4.4],[0,17,5]]){x.save();x.translate(60,67);x.rotate(ang);x.beginPath();x.ellipse(0,-len/2,w,len/2,0,0,7);x.fillStyle='#fffaf0';x.fill();x.stroke();x.restore()}
+    x.fillStyle=gold;x.beginPath();x.ellipse(60,68,15,3,0,0,7);x.fill()}
+};
+for(const c of COUNTRIES){const cv2=document.createElement('canvas');cv2.width=240;cv2.height=160;const x=cv2.getContext('2d');x.scale(2,2);(FLAGDRAW[c.id]||(q=>{q.fillStyle=c.color;q.fillRect(0,0,120,80)}))(x);FLAGS[c.id]=cv2;FLAGURL[c.id]=cv2.toDataURL()}
+// waving flag: the image is sliced into vertical strips that ripple, more toward the fly end
+function drawFlag(id,x,y,w,h,amp=1.5,seed=0){const im=FLAGS[id];if(!im)return;const n=w>20?8:4,sw=im.width/n,t=performance.now()/220+seed;
+  for(let i=0;i<n;i++){const k=i/n,dy=Math.sin(t-i*.9)*amp*k;ctx.drawImage(im,i*sw,0,sw+1,im.height,x+i*w/n,y+dy,w/n+.6,h);
+    const sd=Math.cos(t-i*.9)*k*.18;if(sd>0){ctx.fillStyle=`rgba(0,0,0,${sd})`;ctx.fillRect(x+i*w/n,y+dy,w/n+.6,h)}}}
+
 // national traits: layered on top of the random personality, AI only
 const CT={
   chumo:{n:'불굴',d:'수도를 끝까지 지키고, 빼앗긴 땅은 반드시 되찾으려 한다'},
@@ -496,7 +542,7 @@ function newGame(stage,opt={}){
   showHUD(true);
   const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
   $('iT').textContent=G.label+(mode==='camp'?' · '+CHAP[Math.floor((stage-1)/3)]:'');
-  const chip=p=>`<span class="ch" style="background:${p.c.color}">${esc(p.c.name)}${p.ai?`<small>${p.ai}${G.trOn?' · '+CT[p.c.id].n:''}</small>`:''}</span>`;
+  const chip=p=>`<span class="ch" style="background:${p.c.color}"><img class="fl" src="${FLAGURL[p.c.id]}" alt="">${esc(p.c.name)}${p.ai?`<small>${p.ai}${G.trOn?' · '+CT[p.c.id].n:''}</small>`:''}</span>`;
   $('iV').innerHTML=players.map(chip).join('<span class="vs">VS</span>');
   $('iM').textContent=mods.map(m=>MODS[m].n+': '+MODS[m].d).join(' · ');
   $('intro').hidden=false;
@@ -634,10 +680,10 @@ function collapse(pi,by){
   G.dirty=true;G.shake=10;G.flash=1;
   if(pi===0){P.alive=false;G.killer=by;finish(false,'hq');return}
   P.alive=false;
-  banner(P.c.name+' 멸망',by>=0?G.players[by].c.name+'이(가) 수도를 함락했다':'수도가 무너졌다',P.c.color);
+  banner(P.c.name+' 멸망',by>=0?G.players[by].c.name+'이(가) 수도를 함락했다':'수도가 무너졌다',P.c.color,2.6,P.c.id);
   SFX.hqFall();
 }
-function banner(t,sub,col,life=2.6){G.banners.push({t,sub,col,life,max:life})}
+function banner(t,sub,col,life=2.6,fid){G.banners.push({t,sub,col,life,max:life,fid})}
 function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
 /* ---------- skills ---------- */
 function canTarget(id,t){const a=SKILLS[id].aim;
@@ -831,7 +877,7 @@ function sim(dt){
       if(!p.alive)return;
       if(!G.bases.some(b=>b.owner===i)&&!G.units.some(u=>u.o===i)){
         p.alive=false;
-        if(i===0)finish(false);else{banner(p.c.name+' 멸망','마지막 기지를 잃었다',p.c.color);tone(300,.25,'triangle',.05,.6)}
+        if(i===0)finish(false);else{banner(p.c.name+' 멸망','마지막 기지를 잃었다',p.c.color,2.6,p.c.id);tone(300,.25,'triangle',.05,.6)}
       }
     });
     if(!G.over&&G.players[0].alive&&G.players.slice(1).every(p=>!p.alive))finish(true);
@@ -937,7 +983,7 @@ function drawMenuArt(){
   for(let i=0;i<n;i++){const cx=w*(i+.5)/n+(r()-.5)*14,cy=h*.55+(r()-.5)*16,rad=Math.min(w/n*.62,34);
     x.fillStyle='#f2efe4';x.beginPath();for(let a=0;a<12;a++){const ang=a/12*6.283,rr2=rad*(1.05+(r()-.5)*.35);x.lineTo(cx+Math.cos(ang)*rr2,cy+Math.sin(ang)*rr2*.62)}x.closePath();x.fill();
     x.fillStyle=cols[i];x.beginPath();for(let a=0;a<12;a++){const ang=a/12*6.283,rr2=rad*(.82+(r()-.5)*.25);x.lineTo(cx+Math.cos(ang)*rr2,cy+Math.sin(ang)*rr2*.6)}x.closePath();x.fill();
-    x.fillStyle='#fff';x.fillRect(cx-6,cy-8,12,9);x.fillStyle='#333';x.fillRect(cx-.75,cy-22,1.5,15);x.fillStyle=cols[i];x.beginPath();x.moveTo(cx,cy-22);x.lineTo(cx+10,cy-19);x.lineTo(cx,cy-16);x.fill();
+    x.fillStyle='#fff';x.fillRect(cx-6,cy-8,12,9);x.fillStyle='#333';x.fillRect(cx-.75,cy-22,1.5,15);x.drawImage(FLAGS[COUNTRIES[i].id],cx,cy-23,15,10);
     x.strokeStyle='rgba(255,255,255,.5)';x.lineWidth=1;x.stroke()}
   x.strokeStyle='rgba(255,255,255,.75)';x.setLineDash([2,5]);x.lineWidth=2;x.beginPath();x.moveTo(w*.5/n,h*.5);x.quadraticCurveTo(w*.3,h*.05,w*1.5/n+6,h*.45);x.stroke();x.setLineDash([]);
 }
@@ -957,8 +1003,7 @@ function drawBase(b,hl){
     if(ct>0){// flag planted by the new owner
       const t=1-ct,rise=Math.min(1,t*4),fx2=b.x,fy=b.y-14-rise*34,a=Math.min(1,ct*2.5),c2=colOf(b.owner);
       ctx.globalAlpha=a;ctx.strokeStyle='#2b2b2b';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(fx2,b.y-12);ctx.lineTo(fx2,fy);ctx.stroke();
-      const w=Math.sin(performance.now()/90)*3;ctx.beginPath();ctx.moveTo(fx2,fy);ctx.quadraticCurveTo(fx2+11,fy+3+w,fx2+22,fy+1);ctx.lineTo(fx2+22,fy+13);ctx.quadraticCurveTo(fx2+11,fy+15+w,fx2,fy+13);ctx.closePath();
-      ctx.fillStyle=c2;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();ctx.globalAlpha=1}
+      if(b.owner>=0)drawFlag(G.players[b.owner].c.id,fx2,fy,24,16,2.4,0);else{ctx.fillStyle=c2;ctx.fillRect(fx2,fy,22,14)}ctx.globalAlpha=1}
     return}
   drawBase0(b,hl);
 }
@@ -995,13 +1040,14 @@ function drawBase0(b,hl){
     ctx.beginPath();ctx.arc(x,y-28,10,Math.PI,0);ctx.fillStyle=col;ctx.fill();
     rr(x-18,y-30,36,5,2);ctx.fillStyle=sh(col,.8);ctx.fill();
     ctx.fillStyle='#5a6a74';for(const dx of[-10,-2,6])ctx.fillRect(x+dx,y-21,4,7);
-    star(x,y-44,7,'#ffd24a');
+    ctx.strokeStyle='#555';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(x,y-38);ctx.lineTo(x,y-64);ctx.stroke();circ(x,y-64.5,1.8);ctx.fillStyle='#ffd24a';ctx.fill();
+    if(b.owner>=0)drawFlag(G.players[b.owner].c.id,x+1,y-63,24,16,1.6,x);else{ctx.fillStyle=col;ctx.fillRect(x+1,y-63,20,13)}
   }else{
     rr(x-11,y-27,22,23,4);ctx.fillStyle='#f6f5f1';ctx.fill();ctx.strokeStyle='#9c9a90';ctx.lineWidth=1.2;ctx.stroke();
     rr(x-13,y-31,26,8,3);ctx.fillStyle=col;ctx.fill();
     ctx.fillStyle='#5a6a74';ctx.fillRect(x-5,y-19,10,6);
     ctx.strokeStyle='#555';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x+9,y-31);ctx.lineTo(x+9,y-44);ctx.stroke();
-    ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(x+9,y-44);ctx.lineTo(x+20,y-40.5+Math.sin(performance.now()/170+x)*1.8);ctx.lineTo(x+9,y-37);ctx.fill();
+    if(b.owner>=0)drawFlag(G.players[b.owner].c.id,x+9,y-45,13,8.7,1.1,x);else{ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(x+9,y-44);ctx.lineTo(x+20,y-40.5+Math.sin(performance.now()/170+x)*1.8);ctx.lineTo(x+9,y-37);ctx.fill()}
   }
   if(b.rally&&b.owner===0){const fx=x-20,fy=y-40,w=Math.sin(performance.now()/260)*2;
     ctx.strokeStyle='#3a2a10';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(fx,fy+30);ctx.lineTo(fx,fy);ctx.stroke();
@@ -1145,7 +1191,8 @@ function render(){
     ctx.fillStyle=B.col;ctx.fillRect(0,y0-hh/2,cw,5);ctx.fillRect(0,y0+hh/2-5,cw,5);
     ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
     const sc=1+Math.max(0,.35-e)*.8;ctx.save();ctx.translate(cw/2,y0-9);ctx.scale(sc,sc);
-    ctx.font='38px "Black Han Sans",sans-serif';ctx.lineWidth=7;ctx.strokeStyle=sh(B.col,.55);ctx.strokeText(B.t,0,0);ctx.fillStyle='#fff';ctx.fillText(B.t,0,0);ctx.restore();
+    ctx.font='38px "Black Han Sans",sans-serif';ctx.lineWidth=7;ctx.strokeStyle=sh(B.col,.55);ctx.strokeText(B.t,B.fid?20:0,0);ctx.fillStyle='#fff';ctx.fillText(B.t,B.fid?20:0,0);
+    if(B.fid){const tw=ctx.measureText(B.t).width;ctx.save();ctx.globalAlpha=.9;ctx.translate(20-tw/2-46,-14);drawFlag(B.fid,0,0,40,27,1.8,0);ctx.restore()}ctx.restore();
     ctx.font='700 13px "Noto Sans KR",sans-serif';ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillText(B.sub,cw/2,y0+22);ctx.restore()}
   if(G.mode==='camp'&&G.stage===1&&!G.sent&&!G.over&&G.intro<=0){
     ctx.textAlign='center';ctx.font='700 16px "Noto Sans KR",sans-serif';
@@ -1231,7 +1278,7 @@ function buildMenu(){
   $('gold').textContent=prog.gold+' G';
   document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
   for(const t of['op','army','shop'])$('t-'+t).hidden=t!==tab;
-  $('ctry').innerHTML=COUNTRIES.map(c=>`<button class="cty${c.id===prog.country?' on':''}" data-c="${c.id}"><i style="background:${c.color}"></i>${c.name}</button>`).join('');
+  $('ctry').innerHTML=COUNTRIES.map(c=>`<button class="cty${c.id===prog.country?' on':''}" data-c="${c.id}"><img class="fl" src="${FLAGURL[c.id]}" alt="">${c.name}</button>`).join('');
   selStage=Math.min(Math.max(1,selStage),prog.unlocked);
   let h='';
   for(let c=0;c<5;c++){
@@ -1333,7 +1380,7 @@ const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({prog}));
 const start=d=>{if(d&&d.prog)prog=Object.assign(prog,d.prog);fixProg();selStage=Math.min(prog.unlocked,MAXST);buildMenu();requestAnimationFrame(frame)};
 hot?.ready?hot.ready(start):start(hot?.data??{});
-window.__G=()=>G;window.__dbg={sim,newGame,fx,setG:v=>{G=v},drag:()=>drag,mus:()=>MUS.mode+":"+(AC&&AC.state)};
+window.__G=()=>G;window.__flagurl=FLAGURL;window.__dbg={sim,newGame,fx,setG:v=>{G=v},drag:()=>drag,mus:()=>MUS.mode+":"+(AC&&AC.state)};
 }
 </script>
 </body>
