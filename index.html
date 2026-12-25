@@ -130,7 +130,54 @@ summary{cursor:pointer;font-weight:700;min-height:32px}
 details ul{margin:6px 0 0;padding-left:20px}
 #endT{font-size:48px}
 .note{font-size:13px;color:#6a7a83;margin-top:10px}
-@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+
+/* ---- title screen ---- */
+#title{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;padding:max(10px,env(safe-area-inset-top)) 14px max(16px,env(safe-area-inset-bottom));color:#fff;
+  background:radial-gradient(ellipse at 50% 40%,rgba(6,18,28,.05),rgba(6,18,28,.6) 80%),linear-gradient(180deg,rgba(6,18,28,.6),rgba(6,18,28,0) 26%,rgba(6,18,28,0) 55%,rgba(6,18,28,.85))}
+#title[hidden]{display:none}
+.tbar{width:100%;max-width:520px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cmdr{display:flex;align-items:center;gap:9px;background:rgba(10,22,32,.78);border:2px solid rgba(255,255,255,.16);border-radius:14px;padding:5px 12px 5px 6px;min-width:0}
+.tflag{width:44px;height:29px;border-radius:4px;box-shadow:0 0 0 2px #fff,0 3px 6px rgba(0,0,0,.4);transform-origin:left center;animation:fwave 2.6s ease-in-out infinite;flex:none}
+@keyframes fwave{50%{transform:skewY(-5deg) scaleX(.95)}}
+.cmdr b{display:block;font-size:15px;line-height:1.15;white-space:nowrap}.cmdr small{font-size:12px;color:#ffd24a;font-weight:700}
+.tstat{display:flex;gap:6px;flex:none}.tstat span{background:rgba(10,22,32,.78);border:2px solid rgba(255,255,255,.16);border-radius:999px;padding:4px 10px;font-weight:900;font-size:14px}
+#tStar{color:#ffd24a}#tGold{color:#ffe9a8}
+.logo{margin-top:7vh;text-align:center;animation:logoIn .8s cubic-bezier(.2,1.5,.4,1) both;filter:drop-shadow(0 12px 18px rgba(0,0,0,.45))}
+@keyframes logoIn{from{transform:translateY(-70px) scale(1.3);opacity:0}}
+.emb{display:flex;justify-content:center;align-items:flex-end;gap:2px;margin-bottom:-6px}
+.emb img{width:54px;height:36px;border-radius:3px;box-shadow:0 0 0 2px #13202b;animation:fwave 2.6s ease-in-out infinite}
+.emb img:first-child{transform:rotate(-18deg);transform-origin:right bottom}.emb img:last-child{transform:rotate(18deg) scaleX(-1);transform-origin:left bottom;animation-delay:-1.3s}
+.emb i{font-style:normal;font-size:34px;color:#ffd24a;-webkit-text-stroke:3px #13202b;paint-order:stroke;margin:0 2px 2px;line-height:1}
+.lg{font-family:"Black Han Sans",sans-serif;font-size:clamp(60px,18vw,104px);line-height:.98;letter-spacing:2px}
+.lgl{position:relative;display:block}
+.lgl b{font-weight:400;display:block}
+.lgl .bk{position:absolute;inset:0;color:#13202b;-webkit-text-stroke:10px #13202b;text-shadow:0 7px 0 #0a1219,0 7px 10px rgba(0,0,0,.5)}
+.lgl .fr{position:relative;background:linear-gradient(180deg,#fff7c9 0%,#ffd84f 42%,#f29d00 78%,#d97800 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rib{display:inline-block;margin-top:10px;background:#c8372d;color:#fff;font-weight:900;font-size:15px;letter-spacing:3px;padding:5px 22px;position:relative;box-shadow:0 4px 0 #7d1d17;clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%)}
+.tplay{margin-top:auto;width:100%;max-width:420px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.tstage{display:inline-flex;gap:8px;align-items:center;background:rgba(10,22,32,.82);color:#fff;border:2px solid rgba(255,255,255,.2);border-radius:999px;padding:0 16px;min-height:38px;font-size:14px;margin-bottom:12px}
+.tstage em{font-style:normal;color:#ffd24a;letter-spacing:1px}
+.go{width:100%;min-height:78px;font:400 36px/1 "Black Han Sans",sans-serif;letter-spacing:6px;color:#3a2400;background:linear-gradient(180deg,#ffe57a,#ffc21a 60%,#f5a800);border-radius:22px;border:3px solid #13202b;
+  box-shadow:0 7px 0 #13202b,0 16px 26px rgba(0,0,0,.5),inset 0 3px 0 rgba(255,255,255,.65);animation:goP 1.8s ease-in-out infinite;transition:transform .08s}
+.go:active{transform:translateY(5px)!important;box-shadow:0 2px 0 #13202b,inset 0 3px 0 rgba(255,255,255,.65);animation:none}
+@keyframes goP{50%{transform:scale(1.035)}}
+.lnk{background:transparent;color:rgba(255,255,255,.75);font-size:14px;text-decoration:underline;min-height:36px;margin-top:6px}
+.tnav{display:flex;gap:7px;width:100%;max-width:460px;margin-top:12px}
+.tnav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 0;min-height:62px;background:rgba(10,22,32,.85);color:#fff;border:2px solid rgba(255,255,255,.16);border-radius:14px;font-size:12.5px;box-shadow:0 4px 0 rgba(0,0,0,.4);position:relative;transition:transform .08s}
+.tnav button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.4)}
+.tnav svg{width:25px;height:25px}
+.tnav button.lock{color:rgba(255,255,255,.4)}.tnav button.lock::after{content:"🔒";position:absolute;top:3px;right:5px;font-size:11px}
+.dot{position:absolute;top:5px;right:9px;width:10px;height:10px;border-radius:50%;background:#ff4d4d;box-shadow:0 0 0 2px #fff;animation:dotP 1s ease-in-out infinite}
+@keyframes dotP{50%{transform:scale(1.3)}}
+#title.first .tnav button:not([data-t=set]):not([data-t=help]){display:none}
+#title:not(.first) #tSkip{display:none}
+.back{background:#efebe0;min-width:44px;padding:0;font-size:20px}.mh{font-size:30px;margin:0;flex:1}
+#menu .top,#sheet .top{gap:10px;align-items:center}
+.pz{text-align:center;max-width:380px}.pz h1{margin-bottom:12px}.pz .big{width:100%}
+#sheet{z-index:11}#sheet .top{margin-bottom:10px}.help ul{padding-left:20px;font-size:14px;color:#3a4a53;margin:0}.help li{margin-bottom:6px}
+.tabs button.lock,.seg button.lock{opacity:.55}
+.tabs button,.seg button{position:relative}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}.go,.logo,.tflag,.emb img{animation:none}}
 </style>
 </head>
 <body>
@@ -146,11 +193,44 @@ details ul{margin:6px 0 0;padding-left:20px}
 <div id="tut" hidden><p id="tutP"></p><div class="tr"><button id="tutSkip" class="ghost">건너뛰기</button><button id="tutNext">다음</button></div></div>
 <div id="intro" hidden><div class="ib"><div id="iT"></div><div id="iV"></div><div id="iM"></div></div></div>
 
-<div id="menu" class="ov">
+<div id="title">
+  <div class="tbar"><div class="cmdr"><img id="tFlag" class="tflag" alt=""><div><b id="tName"></b><small id="tRank"></small></div></div><div class="tstat"><span id="tStar">★ 0</span><span id="tGold">0 G</span></div></div>
+  <div class="logo"><div class="emb"><img id="eF1" alt=""><i>★</i><img id="eF2" alt=""></div>
+    <div class="lg"><div class="lgl"><b class="bk">국가</b><b class="fr">국가</b></div><div class="lgl"><b class="bk">쟁탈전</b><b class="fr">쟁탈전</b></div></div>
+    <div class="rib">땅따먹기 전략 전쟁</div></div>
+  <div class="tplay"><button id="tStage" class="tstage"></button><button id="tGo" class="go">출격</button><button id="tSkip" class="lnk">훈련 건너뛰고 바로 시작</button></div>
+  <nav id="tNav" class="tnav"><button data-t="op"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 4v14M15 6v14" stroke="currentColor" stroke-width="2"/></svg><span>작전</span></button><button data-t="army"><svg viewBox="0 0 24 24"><path d="M4 20L16 8M14 4h6v6M20 20L8 8M10 4H4v6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>부대</span></button><button data-t="shop"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 8a3 3 0 016 0" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>상점</span></button><button data-t="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>설정</span></button><button data-t="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-1 .7-1.5 1.2-1.5 2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.2" fill="currentColor"/></svg><span>도움말</span></button></nav>
+</div>
+<div id="pause" class="ov" hidden><div class="panel pz"><h1>일시정지</h1>
+  <button id="pRes" class="big">계속하기</button><div class="row"><button id="pRetry" class="ghost">다시 시작</button><button id="pSet" class="ghost">설정</button></div>
+  <div class="row"><button id="pHelp" class="ghost">게임 방법</button><button id="pQuit" class="ghost">나가기</button></div></div></div>
+<div id="sheet" class="ov" hidden><div class="panel"><div class="top"><h1 id="shT" class="mh">설정</h1><button id="shX" class="ghost">닫기</button></div>
+  <div id="shSet"><div class="row"><button id="bSfx" class="ghost">효과음 보통</button><button id="bMus" class="ghost">음악 보통</button></div></div>
+  <div id="shHelp" class="help"><button id="bTut" class="ghost" style="margin:4px 0 8px;width:100%">훈련 작전 다시 하기</button>
+      <ul>
+        <li>내 기지에서 다른 기지로 <b>끌어서</b> 병력을 보냅니다. 끄는 도중 다른 내 기지를 지나가면 함께 보냅니다.</li>
+        <li>도착한 병력은 1:1로 상쇄되고, 0 아래로 떨어지면 점령됩니다.</li>
+        <li>내 기지를 <b>탭</b>하면 업그레이드하거나 다른 건물로 전환할 수 있습니다(병력 소모).</li>
+        <li><b>수도</b>(별): 받는 피해 절반. 함락되면 그 나라는 무너지고 기지가 전부 중립이 됩니다. 내 수도를 잃으면 패배.</li>
+        <li><b>포탑</b>: 근처를 지나는 적 병사·비행기를 쏩니다. <b>공항</b>: 빠른 비행기, 지형 무시. <b>항구</b>: 바다에서도 빠른 상륙정. <b>보급창</b>: 내 모든 기지 생산 +15%.</li>
+        <li>일반 병사는 바다에서 느리고(보트), 산(바위 지대)에서도 느려집니다.</li>
+        <li>하단 <b>스킬</b> 버튼(키보드 1·2·3)을 누르고 대상 기지를 탭합니다. 스킬과 지휘관은 부대 탭에서 고릅니다.</li>
+        <li>별 3개: 승리 · 목표 시간 안에 승리 · 기지를 하나도 뺏기지 않고 승리.</li>
+        <li>5스테이지부터 적도 폭격을, 8스테이지부터 수도 보호막을 씁니다.</li>
+        <li>6분이 지나면 <b>총력전</b>: 수도의 피해 감소가 사라집니다. 8분 이후 기지 75%를 가진 나라가 나오면 나머지는 항복합니다.</li>
+        <li><b>집결지</b>: 내 기지를 눌러 '집결지로 지정'하면(최대 3곳), 병력이 가득 찬 다른 기지가 가장 가까운 집결지로 알아서 병력을 보냅니다.</li>
+        <li><b>속도</b>: 오른쪽 위 버튼으로 1x → 2x → 0.5x. 복잡할 땐 0.5x로 천천히 처리하세요. 병력이 가득 차 놀고 있는 내 기지는 반짝입니다.</li>
+        <li><b>🛡 자동 방어</b>(오른쪽 위 버튼): 켜면 공격받는 기지에 근처 기지가 막을 만큼 알아서 지원을 보냅니다.</li>
+        <li><b>나라별 성향</b>(AI): 추모공화국 불굴 · 한국 전략가 · 일본 기습 전술 · 러시아 거침없는 진격 · 미국 신중한 계산 · 중국 대륙의 야망. 성격(돌격형 등)은 판마다 바뀌고, 성향은 나라마다 고정입니다(캠페인은 3스테이지부터).</li>
+        <li>많이 때린 나라일수록 그 나라가 당신을 노리고 반격해 옵니다. 시간이 지나면 잊습니다.</li>
+        <li>기지 아래 게이지는 최대 병력 대비 현재 병력입니다. 노란색이면 가득 찬 것입니다.</li>
+        <li>PC에서 기지를 끄는 도중 <b>ESC</b>나 우클릭으로 취소할 수 있습니다. 그 외에는 ESC로 일시정지/계속합니다.</li>
+        <li>처음 60초 동안은 아무도 수도를 노리지 않습니다. 수도가 위험하면 빨간 경고가 뜹니다.</li>
+      </ul>
+  </div></div></div>
+<div id="menu" class="ov" hidden>
   <div class="panel">
-    <canvas id="menuArt" aria-hidden="true"></canvas>
-    <div class="top"><h1>국가 쟁탈전</h1><span id="gold" class="gold">0 G</span></div>
-    <p class="sub">기지를 끌어 병력을 보내고, 지도를 내 나라 색으로 칠하세요.</p>
+    <div class="top"><button id="bBack" class="back" aria-label="뒤로">←</button><h1 class="mh">작전 준비</h1><span id="gold" class="gold">0 G</span></div>
     <div class="tabs"><button data-tab="op">작전</button><button data-tab="army">부대</button><button data-tab="shop">상점</button></div>
     <section id="t-op">
       <h2>내 나라</h2>
@@ -188,33 +268,6 @@ details ul{margin:6px 0 0;padding-left:20px}
       <button id="bResume" class="ghost" hidden>계속하기</button>
       <button id="bPlay" class="big">출격</button>
     </div>
-    <div class="row" style="margin:0"><button id="bSkipT">훈련 건너뛰고 바로 시작</button>
-    </div>
-    <div class="row" style="margin-top:8px"><button id="bSfx" class="ghost">효과음 보통</button><button id="bMus" class="ghost">음악 보통</button></div>
-    <details>
-      <summary>게임 방법</summary>
-      <button id="bTut" class="ghost" style="margin:8px 0">훈련 작전 다시 하기</button>
-      <ul>
-        <li>내 기지에서 다른 기지로 <b>끌어서</b> 병력을 보냅니다. 끄는 도중 다른 내 기지를 지나가면 함께 보냅니다.</li>
-        <li>도착한 병력은 1:1로 상쇄되고, 0 아래로 떨어지면 점령됩니다.</li>
-        <li>내 기지를 <b>탭</b>하면 업그레이드하거나 다른 건물로 전환할 수 있습니다(병력 소모).</li>
-        <li><b>수도</b>(별): 받는 피해 절반. 함락되면 그 나라는 무너지고 기지가 전부 중립이 됩니다. 내 수도를 잃으면 패배.</li>
-        <li><b>포탑</b>: 근처를 지나는 적 병사·비행기를 쏩니다. <b>공항</b>: 빠른 비행기, 지형 무시. <b>항구</b>: 바다에서도 빠른 상륙정. <b>보급창</b>: 내 모든 기지 생산 +15%.</li>
-        <li>일반 병사는 바다에서 느리고(보트), 산(바위 지대)에서도 느려집니다.</li>
-        <li>하단 <b>스킬</b> 버튼(키보드 1·2·3)을 누르고 대상 기지를 탭합니다. 스킬과 지휘관은 부대 탭에서 고릅니다.</li>
-        <li>별 3개: 승리 · 목표 시간 안에 승리 · 기지를 하나도 뺏기지 않고 승리.</li>
-        <li>5스테이지부터 적도 폭격을, 8스테이지부터 수도 보호막을 씁니다.</li>
-        <li>6분이 지나면 <b>총력전</b>: 수도의 피해 감소가 사라집니다. 8분 이후 기지 75%를 가진 나라가 나오면 나머지는 항복합니다.</li>
-        <li><b>집결지</b>: 내 기지를 눌러 '집결지로 지정'하면(최대 3곳), 병력이 가득 찬 다른 기지가 가장 가까운 집결지로 알아서 병력을 보냅니다.</li>
-        <li><b>속도</b>: 오른쪽 위 버튼으로 1x → 2x → 0.5x. 복잡할 땐 0.5x로 천천히 처리하세요. 병력이 가득 차 놀고 있는 내 기지는 반짝입니다.</li>
-        <li><b>🛡 자동 방어</b>(오른쪽 위 버튼): 켜면 공격받는 기지에 근처 기지가 막을 만큼 알아서 지원을 보냅니다.</li>
-        <li><b>나라별 성향</b>(AI): 추모공화국 불굴 · 한국 전략가 · 일본 기습 전술 · 러시아 거침없는 진격 · 미국 신중한 계산 · 중국 대륙의 야망. 성격(돌격형 등)은 판마다 바뀌고, 성향은 나라마다 고정입니다(캠페인은 3스테이지부터).</li>
-        <li>많이 때린 나라일수록 그 나라가 당신을 노리고 반격해 옵니다. 시간이 지나면 잊습니다.</li>
-        <li>기지 아래 게이지는 최대 병력 대비 현재 병력입니다. 노란색이면 가득 찬 것입니다.</li>
-        <li>PC에서 기지를 끄는 도중 <b>ESC</b>나 우클릭으로 취소할 수 있습니다. 그 외에는 ESC로 일시정지/계속합니다.</li>
-        <li>처음 60초 동안은 아무도 수도를 노리지 않습니다. 수도가 위험하면 빨간 경고가 뜹니다.</li>
-      </ul>
-    </details>
   </div>
 </div>
 
@@ -362,7 +415,9 @@ function fixProg(){
   prog.cmds=Array.isArray(prog.cmds)?prog.cmds:['none'];if(!prog.cmds.includes(prog.cmd))prog.cmd='none';
   prog.load=(Array.isArray(prog.load)?prog.load:[]).filter(k=>SKILLS[k]&&skillOpen(k)).slice(0,3);
   if(!prog.load.length)prog.load=['bomb','shield'];
-  if(prog.tut==null)prog.tut=prog.unlocked>1||Object.keys(prog.best).length>0||prog.gold>0;
+  if(prog.tut==null){prog.tut=prog.unlocked>1||Object.keys(prog.best).length>0||prog.gold>0;if(!prog.tut)prog.newFlow=true}
+  if(prog.allOpen==null)prog.allOpen=!prog.newFlow&&prog.tut;
+  if(prog.allOpen&&!prog.seen)prog.seen={shop:1,army:1,quick:1,daily:1};
 }
 try{const s=JSON.parse(localStorage.getItem('gukga-prog')||'null');if(s)prog=Object.assign(prog,s)}catch(e){}
 const save=()=>{try{localStorage.setItem('gukga-prog',JSON.stringify(prog))}catch(e){}};
@@ -391,7 +446,7 @@ function audio(){
   return AC}
 function applyVol(){if(!BUS)return;BUS.sfx.gain.value=LV[sndLv('sfx')];BUS.mus.gain.value=LV[sndLv('mus')]*.55}
 function tone(f,d=.08,type='square',v=.04,slide=0,delay=0){
-  if(!sndLv('sfx'))return;
+  if(!sndLv('sfx')||(G&&G.demo))return;
   try{const A=audio();if(!A)return;
     const t0=A.currentTime+delay,o=A.createOscillator(),g=A.createGain();
     o.type=type;o.frequency.setValueAtTime(f,t0);
@@ -402,7 +457,7 @@ function tone(f,d=.08,type='square',v=.04,slide=0,delay=0){
 }
 // filtered noise burst: explosions, impacts, snares
 function noise(d=.2,v=.1,f=1200,delay=0,type='lowpass',fEnd=0,bus){
-  const B=bus||'sfx';if(!sndLv(B))return;
+  const B=bus||'sfx';if(!sndLv(B)||(B==='sfx'&&G&&G.demo))return;
   try{const A=audio();if(!A)return;const t0=A.currentTime+delay,s=A.createBufferSource(),fl=A.createBiquadFilter(),g=A.createGain();
     s.buffer=NOISE;fl.type=type;fl.frequency.setValueAtTime(f,t0);if(fEnd)fl.frequency.exponentialRampToValueAtTime(fEnd,t0+d);
     g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+d);
@@ -457,7 +512,7 @@ function musTick(){
 function setMusic(m){if(MUS.mode===m)return;MUS.mode=m;MUS.step=0;MUS.bar=0;if(!MUS.timer)MUS.timer=setInterval(musTick,60)}
 // pick music from game state
 function musPick(){
-  if(!G||G.over)return 'menu';
+  if(!G||G.over||G.demo)return 'menu';
   if(G.sd)return 'tense';
   if(G.bases.some(b=>b.owner===0&&b.tp==='hq'&&b.danger))G.tenseT=G.time;
   if(G.time-(G.tenseT??-99)<10)return 'tense';
@@ -471,7 +526,7 @@ function newGame(stage,opt={}){
   const portrait=innerHeight>=innerWidth*0.9;
   const W=portrait?600:1000,H=portrait?1000:640;
   const R=rng(opt.seed??({13:5550123})[stage]??stage*7919+13);
-  const tut=mode==='tut';
+  const tut=mode==='tut',demo=mode==='demo';
   const nAI=tut?1:opt.nAI??Math.min(1+Math.floor((stage-1)/3),4);
   const nB=tut?TUT_LAYOUT.length:Math.min(8+stage+nAI,22);
   const top=portrait?120:100,bot=H-(portrait?110:80);
@@ -551,6 +606,7 @@ function newGame(stage,opt={}){
     clouds:[0,1,2,3].map(()=>({x:R()*W,y:R()*H,r:90+R()*90,v:6+R()*8})),
     cmd:prog.cmd,pmul:1+prog.up.prod*.05,cdm:1-prog.up.cd*.06,lost:0,aim:null,
     rush:players.map(()=>0),mob:players.map(()=>0)};
+  if(demo){G.demo=true;G.intro=0;G.autoDef=false;G.trOn=true;players[0].ai=PERS[Math.floor(R()*3)];players[0].next=1+R();players[0].bomb=Infinity;players[0].shld=Infinity;G.sk=[];showHUD(false);tutEnd();return}
   G.sk=has('noskill')?[]:prog.load.map(id=>({id,cd:8,max:SKILLS[id].cd*G.cdm}));
   buildSkb();
   $('bSpeed').textContent='1x';updAuto();
@@ -633,6 +689,49 @@ function tutDraw(cw,ch){const T=G.tut;if(!T||G.over)return;const now=performance
     ctx.font='34px sans-serif';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText('👆',hx+4,hy+(press?2:6));ctx.restore()}
 }
 
+
+/* ---------- title screen, feature unlocks, pause ---------- */
+const FEAT={
+  shop:{ok:()=>prog.gold>0||prog.unlocked>1,why:'첫 승리 후 열림'},
+  army:{ok:()=>prog.unlocked>=4,why:'스테이지 3 클리어 시 열림'},
+  quick:{ok:()=>prog.unlocked>=4,why:'스테이지 3 클리어 시 열림'},
+  daily:{ok:()=>prog.unlocked>=6,why:'스테이지 5 클리어 시 열림'}};
+const featOk=k=>!FEAT[k]||prog.allOpen||FEAT[k].ok();
+const featNew=k=>FEAT[k]&&featOk(k)&&!(prog.seen||{})[k];
+function featSeen(k){prog.seen=prog.seen||{};if(!prog.seen[k]){prog.seen[k]=1;save()}}
+const RANKS=[[0,'신병'],[3,'이병'],[7,'일병'],[12,'상병'],[18,'병장'],[24,'소위'],[30,'대위'],[36,'소령'],[41,'대령'],[45,'원수']];
+const starTotal=()=>Object.values(prog.stars||{}).reduce((a,b)=>a+b,0);
+function buildTitle(){
+  fixProg();const me=COUNTRIES.find(c=>c.id===prog.country)||COUNTRIES[0],st=starTotal();
+  $('tFlag').src=$('eF1').src=$('eF2').src=FLAGURL[me.id];
+  $('tName').textContent=me.name+' 사령관';
+  let rk=RANKS[0][1];for(const [n,r] of RANKS)if(st>=n)rk=r;$('tRank').textContent=rk;
+  $('tStar').textContent='★ '+st;$('tGold').textContent=prog.gold+' G';
+  const first=!prog.tut;$('title').classList.toggle('first',first);
+  selStage=Math.min(Math.max(1,selStage||prog.unlocked),prog.unlocked,MAXST);
+  if(first){$('tStage').innerHTML='훈련 작전 · <em>기본 조작 배우기</em>';$('tGo').textContent='훈련 시작'}
+  else if(mode==='quick'){$('tStage').innerHTML='빠른 대전 · '+DIFF[qDf][0]+' · 상대 '+qAI+'개국 <em>▸</em>';$('tGo').textContent='출격'}
+  else if(mode==='daily'){$('tStage').innerHTML='일일 도전 · 연속 '+streak()+'일 <em>▸</em>';$('tGo').textContent='출격'}
+  else{const n=selStage,sc=prog.stars['s'+n]||0;$('tStage').innerHTML=`스테이지 ${n} · ${CHAP[Math.floor((n-1)/3)]} <em>${'★'.repeat(sc)+'☆'.repeat(3-sc)}</em>`;$('tGo').textContent='출격'}
+  document.querySelectorAll('#tNav [data-t]').forEach(b=>{const k=b.dataset.t,lock=!featOk(k);b.classList.toggle('lock',lock);
+    const d=b.querySelector('.dot');if(featNew(k)&&!d)b.insertAdjacentHTML('beforeend','<i class="dot"></i>');else if(!featNew(k)&&d)d.remove();
+    if(k==='op'){const nd=featNew('quick')||featNew('daily'),d2=b.querySelector('.dot');if(nd&&!d2)b.insertAdjacentHTML('beforeend','<i class="dot"></i>')}});
+}
+function startDemo(){newGame(6+Math.floor(Math.random()*5),{mode:'demo',seed:(Math.random()*1e9)|0,nAI:3,label:''})}
+function showTitle(){
+  $('menu').hidden=true;$('end').hidden=true;$('pause').hidden=true;$('intro').hidden=true;hidePop();tutEnd();
+  if(!G||!G.demo)startDemo();
+  buildTitle();$('title').hidden=false;
+}
+function openMenu(t){if(t)tab=t;$('title').hidden=true;buildMenu();$('menu').hidden=false;$('menu').scrollTop=0}
+function openSheet(k){$('shT').textContent=k==='set'?'설정':'게임 방법';$('shSet').hidden=k!=='set';$('shHelp').hidden=k!=='help';buildMenu();$('sheet').hidden=false}
+function play(){$('title').hidden=true;$('menu').hidden=true;hidePop();
+  if(!prog.tut)newGame(0,{mode:'tut',label:'훈련 작전'});
+  else if(mode==='quick'&&featOk('quick'))newGame(DIFF[qDf][1],{mode:'quick',seed:(Math.random()*1e9)|0,nAI:qAI,label:'빠른 대전 · '+DIFF[qDf][0]});
+  else if(mode==='daily'&&featOk('daily')){const d=dailyCfg();newGame(d.stage,d.opt)}
+  else newGame(selStage)}
+function pauseGame(){if(!G||G.demo||G.over)return;$('intro').hidden=true;G.intro=0;G.paused=true;drag=null;G.aim=null;hidePop();$('pause').hidden=false}
+function resumeGame(){$('pause').hidden=true;if(G)G.paused=false}
 /* ---------- territory ---------- */
 function paintTerr(){
   {const pc=G.prevCv.getContext('2d');
@@ -989,7 +1088,9 @@ function fx(dt){
 }
 
 function finish(win,why){
-  if(G.over)return;G.over=true;G.won=win;drag=null;hidePop();G.aim=null;
+  if(G.over)return;
+  if(G.demo){G.over=true;const g0=G;setTimeout(()=>{if(G===g0&&!$('title').hidden)startDemo()},2600);return}
+  G.over=true;G.won=win;drag=null;hidePop();G.aim=null;
   G.slow=1.4;G.cam={x:G.lastCap.x,y:G.lastCap.y,z:1,tz:1.3};
   const t=Math.round(G.time),me=G.players[0].c.name;
   let gold=0,stars=-1,conds=[],extra='',desc;
@@ -1230,7 +1331,7 @@ function render(){
     for(const b of G.bases)if(canTarget(G.aim,b)){circ(b.x,b.y-6,26+ph*8);ctx.stroke()}ctx.setLineDash([])}
   for(const b of [...G.bases].sort((a,c)=>a.y-c.y))drawBase(b,hl.has(b));
   ctx.font='800 11px "Noto Sans KR",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
-  for(const b of G.bases){if(b.owner!==0||!b.inc)continue;const lb='⚠ '+b.inc,w=ctx.measureText(lb).width+10,px=b.x+20,py=b.y-34,pu=b.danger?1+.1*Math.sin(performance.now()/100):1;
+  for(const b of G.bases){if(G.demo||b.owner!==0||!b.inc)continue;const lb='⚠ '+b.inc,w=ctx.measureText(lb).width+10,px=b.x+20,py=b.y-34,pu=b.danger?1+.1*Math.sin(performance.now()/100):1;
     ctx.save();ctx.translate(px,py);ctx.scale(pu,pu);rr(-w/2,-8,w,16,8);ctx.fillStyle=b.danger?'#e0453a':'rgba(20,30,38,.85)';ctx.fill();ctx.strokeStyle=b.danger?'#fff':'#ff9a8a';ctx.lineWidth=1.5;ctx.stroke();
     ctx.fillStyle='#fff';ctx.fillText(lb,0,.5);ctx.restore()}
   for(const [col,a] of planes){
@@ -1253,6 +1354,7 @@ function render(){
   for(const c of G.clouds){const gr=ctx.createRadialGradient(c.x,c.y,0,c.x,c.y,c.r);gr.addColorStop(0,'rgba(10,30,40,.06)');gr.addColorStop(1,'rgba(10,30,40,0)');ctx.fillStyle=gr;ctx.fillRect(c.x-c.r,c.y-c.r,c.r*2,c.r*2)}
   // HUD (screen space)
   ctx.setTransform(k,0,0,k,0,0);
+  if(G.demo)return;
   const bw=Math.max(120,cw-12-140),bx=12,byy=14,bh=18;
   const tot=G.players.map((p,i)=>p.alive?G.bases.reduce((s,b)=>s+(b.owner===i?b.count+8:0),0)+G.units.reduce((s,u)=>s+(u.o===i),0):0);
   const sum=tot.reduce((a,b)=>a+b,0)||1;
@@ -1294,7 +1396,7 @@ let drag=null,popBase=null,ratio=.5;
 function toWorld(e){return{x:(e.clientX-G.ox)/G.sc,y:(e.clientY-G.oy)/G.sc}}
 function baseAt(p,rad=34){let best=null,bd=rad;for(const b of G.bases){const d=Math.hypot(b.x-p.x,b.y-6-p.y);if(d<bd){bd=d;best=b}}return best}
 cv.addEventListener('pointerdown',e=>{
-  if(!G||G.over||G.paused)return;
+  if(!G||G.over||G.paused||G.demo)return;
   if(!e.isPrimary||drag)return;
   if(G.intro>0){G.intro=0;$('intro').hidden=true;return}
   if(G.tut&&G.tut.hold){tutNext();return}
@@ -1357,7 +1459,8 @@ setInterval(()=>{if(popBase&&G){if(popBase.owner!==0){hidePop();return}refreshPo
 
 /* ---------- UI ---------- */
 let tt=0;
-function toast(m,ms=1800){const el=$('toast');el.textContent=m;el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),ms)}
+let SIMMING=false;
+function toast(m,ms=1800){if(SIMMING&&G&&G.demo)return;const el=$('toast');el.textContent=m;el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),ms)}
 function showHUD(v){$('hud').hidden=!v;$('bottom').hidden=!v}
 let selStage=Math.min(prog.unlocked,MAXST),tab='op',mode='camp',qAI=2,qDf=1;
 function buildMenu(){
@@ -1389,6 +1492,8 @@ function buildMenu(){
     <div class="week">${wk.map(([d,w])=>`<div><i class="${w?'w':''}">${w?'✓':''}</i>${'일월화수목금토'[d.getDay()]}</div>`).join('')}</div>`;
   $('bPlay').textContent=!prog.tut?'훈련 시작':mode==='daily'?'일일 도전 출격':mode==='quick'?'빠른 대전 출격':'출격';
   $('menu').classList.toggle('first',!prog.tut);
+  for(const [sel,k,lab] of[['[data-tab=army]','army','부대'],['[data-tab=shop]','shop','상점'],['[data-mode=quick]','quick','빠른 대전'],['[data-mode=daily]','daily','일일 도전']]){
+    const b=document.querySelector(sel);b.classList.toggle('lock',!featOk(k));b.innerHTML=(featOk(k)?lab:'🔒 '+lab)+(featNew(k)?'<i class="dot"></i>':'')}
   const n=selStage;
   $('stInfo').textContent=`스테이지 ${n} · 적 ${nAIof(n)}개국 · 목표 시간 ${fmt(parOf(n))}${prog.best['s'+n]?' · 최고 기록 '+fmt(prog.best['s'+n]):''}`;
   $('skl').innerHTML=Object.entries(SKILLS).map(([k,v])=>{const open=skillOpen(k),on=prog.load.includes(k);
@@ -1397,15 +1502,15 @@ function buildMenu(){
     return `<button class="it${on?' on':''}" data-cmd="${k}" ${!own&&prog.gold<v.cost?'disabled':''}><b>${v.n}${on?' ✓':''}</b><span>${v.d}</span>${own?'':`<em>${v.cost} G</em>`}</button>`}).join('');
   $('upl').innerHTML=Object.entries(UPS).map(([k,v])=>{const l=prog.up[k],mx=l>=v.max,pr=upPrice(l);
     return `<button class="it" data-up="${k}" ${mx||prog.gold<pr?'disabled':''}><b>${v.n} Lv${l}/${v.max}</b><span>${v.d}</span><em>${mx?'최대':pr+' G'}</em></button>`}).join('');
-  $('bResume').hidden=!(G&&!G.over);
+  $('bResume').hidden=true;
   $('bSfx').textContent='효과음 '+LVN[sndLv('sfx')];$('bMus').textContent='음악 '+LVN[sndLv('mus')];
 }
 const nAIof=n=>Math.min(1+Math.floor((n-1)/3),4),parOf=n=>150+n*25;
 const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 const starStr=n=>'★'.repeat(n)+'☆'.repeat(3-n);
-document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;buildMenu()}});
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){const k=b.dataset.tab;if(!featOk(k)){toast('🔒 '+FEAT[k].why,1600);return}if(FEAT[k])featSeen(k);tab=k;buildMenu()}});
 $('ctry').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;prog.country=b.dataset.c;save();buildMenu()});
-$('modeSeg').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b){mode=b.dataset.mode;buildMenu()}});
+$('modeSeg').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b){const k=b.dataset.mode;if(!featOk(k)){toast('🔒 '+FEAT[k].why,1600);return}if(FEAT[k])featSeen(k);mode=k;buildMenu()}});
 $('qAI').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b){qAI=+b.dataset.q;buildMenu()}});
 $('qDf').addEventListener('click',e=>{const b=e.target.closest('[data-df]');if(b){qDf=+b.dataset.df;buildMenu()}});
 $('stages').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b||b.disabled)return;selStage=+b.dataset.s;buildMenu()});
@@ -1416,16 +1521,23 @@ $('cmdl').addEventListener('click',e=>{const b=e.target.closest('[data-cmd]');if
   prog.cmd=k;save();buildMenu()});
 $('upl').addEventListener('click',e=>{const b=e.target.closest('[data-up]');if(!b||b.disabled)return;const k=b.dataset.up,l=prog.up[k],pr=upPrice(l);
   if(l>=UPS[k].max||prog.gold<pr)return;prog.gold-=pr;prog.up[k]++;save();tone(660,.1,'triangle',.05);tone(990,.15,'triangle',.05,0,.1);buildMenu()});
-$('bPlay').onclick=()=>{$('menu').hidden=true;hidePop();
-  if(!prog.tut)newGame(0,{mode:'tut',label:'훈련 작전'});
-  else if(mode==='quick')newGame(DIFF[qDf][1],{mode:'quick',seed:(Math.random()*1e9)|0,nAI:qAI,label:'빠른 대전 · '+DIFF[qDf][0]});
-  else if(mode==='daily'){const d=dailyCfg();newGame(d.stage,d.opt)}
-  else newGame(selStage)};
-$('bSkipT').onclick=()=>{prog.tut=true;save();$('menu').hidden=true;selStage=1;newGame(1)};
+$('bPlay').onclick=play;
+$('tSkip').onclick=()=>{prog.tut=true;save();selStage=1;play()};
+$('tGo').onclick=()=>{tone(523,.08,'triangle',.06);play()};
+$('tStage').onclick=()=>openMenu('op');
+$('tNav').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const k=b.dataset.t;tone(600,.05,'triangle',.04);
+  if(k==='set'||k==='help'){openSheet(k);return}
+  if(!featOk(k)){toast('🔒 '+FEAT[k].why,1600);return}
+  if(FEAT[k])featSeen(k);openMenu(k)});
+$('bBack').onclick=showTitle;
+$('shX').onclick=()=>{$('sheet').hidden=true;if(!$('title').hidden)buildTitle()};
+$('pRes').onclick=resumeGame;$('pSet').onclick=()=>openSheet('set');$('pHelp').onclick=()=>openSheet('help');
+$('pRetry').onclick=()=>{$('pause').hidden=true;$('bRetry').onclick()};
+$('pQuit').onclick=showTitle;
 $('tutNext').onclick=tutNext;$('tutSkip').onclick=tutSkip;
-$('bTut').onclick=()=>{$('menu').hidden=true;hidePop();newGame(0,{mode:'tut',label:'훈련 작전'})};
-$('bResume').onclick=()=>{$('menu').hidden=true;if(G)G.paused=false};
-$('bMenu').onclick=()=>{if(!G)return;$('intro').hidden=true;G.intro=0;G.paused=true;drag=null;G.aim=null;hidePop();buildMenu();$('menu').hidden=false};
+$('bTut').onclick=()=>{$('sheet').hidden=true;$('menu').hidden=true;$('pause').hidden=true;$('title').hidden=true;hidePop();newGame(0,{mode:'tut',label:'훈련 작전'})};
+$('bResume').onclick=resumeGame;
+$('bMenu').onclick=pauseGame;
 $('bAuto').onclick=()=>{if(!G)return;G.autoDef=!G.autoDef;prog.autoDef=G.autoDef;save();updAuto();toast(G.autoDef?'자동 방어 켬':'자동 방어 끔',1200)};
 function updAuto(){$('bAuto').classList.toggle('on',!!(G&&G.autoDef))}
 $('bSpeed').onclick=()=>{if(!G)return;G.speed=G.speed===1?2:G.speed===2?.5:1;$('bSpeed').textContent=G.speed+'x';$('bSpeed').classList.toggle('slow',G.speed<1);tone(G.speed>1?880:G.speed<1?330:550,.06,'triangle',.04)};
@@ -1436,7 +1548,7 @@ const cycSnd=k=>{prog.snd=Object.assign({sfx:2,mus:2},prog.snd||{});prog.snd[k]=
 $('bSfx').onclick=()=>cycSnd('sfx');$('bMus').onclick=()=>cycSnd('mus');
 $('bRetry').onclick=()=>{$('end').hidden=true;const c=G.cfg;newGame(c.stage,c.opt.mode==='quick'?Object.assign({},c.opt,{seed:(Math.random()*1e9)|0}):c.opt)};
 $('bNext').onclick=()=>{$('end').hidden=true;selStage=Math.min(MAXST,G.stage+1);newGame(selStage)};
-$('bEndMenu').onclick=()=>{$('intro').hidden=true;$('end').hidden=true;G=null;showHUD(false);selStage=Math.min(prog.unlocked,MAXST);buildMenu();$('menu').hidden=false};
+$('bEndMenu').onclick=()=>{selStage=Math.min(prog.unlocked,MAXST);showHUD(false);G=null;showTitle()};
 function buildSkb(){$('skb').innerHTML=G.sk.map((s,i)=>`<button class="sk" data-i="${i}" aria-label="${SKILLS[s.id].n} (키 ${i+1})"><i></i><span>${SKILLS[s.id].n}</span></button>`).join('');updSkb()}
 function pressSkill(i){
   if(!G||G.over||G.paused)return;const s=G.sk[i];if(!s)return;
@@ -1453,9 +1565,11 @@ function updSkb(){if(!G)return;const els=$('skb').children;
     el.lastChild.textContent=SKILLS[s.id].n+(s.cd>0?' '+Math.ceil(s.cd):'')})}
 setInterval(updSkb,150);
 $('skb').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)pressSkill(+b.dataset.i)});
-addEventListener('keydown',e=>{if(!G)return;if(e.key===' '){setRatio();e.preventDefault()}else if(e.key>='1'&&e.key<='3')pressSkill(+e.key-1);else if(e.key==='Escape'){
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'){if(!$('sheet').hidden){$('sheet').hidden=true;return}if(!$('menu').hidden&&(!G||G.demo)){showTitle();return}}
+  if(!G||G.demo)return;if(e.key===' '){setRatio();e.preventDefault()}else if(e.key>='1'&&e.key<='3')pressSkill(+e.key-1);else if(e.key==='Escape'){
     if(drag){drag=null;toast('취소',700)}else if(G.aim){G.aim=null;updSkb()}else if(popBase)hidePop();
-    else if(!G.over&&$('end').hidden){if($('menu').hidden)$('bMenu').onclick();else $('bResume').onclick()}}});
+    else if(!G.over&&$('end').hidden){if($('pause').hidden)pauseGame();else resumeGame()}}});
 
 /* ---------- loop ---------- */
 let last=performance.now();
@@ -1463,7 +1577,7 @@ function frame(t){
   const dt=Math.min(.05,(t-last)/1000);last=t;
   if(G&&!G.paused){
     if(G.intro>0){G.intro-=dt;if(G.intro<=0)$('intro').hidden=true}
-    else if(!G.over&&!(G.tut&&G.tut.hold)){if(G.speed<1)sim(dt*G.speed);else for(let i=0;i<G.speed;i++)sim(dt);tutTick(dt)}
+    else if(!G.over&&!(G.tut&&G.tut.hold)){SIMMING=true;try{if(G.speed<1)sim(dt*G.speed);else for(let i=0;i<G.speed;i++)sim(dt)}finally{SIMMING=false}tutTick(dt)}
     if(G.slow>0)G.slow-=dt;
     fx(dt*(G.slow>0?.35:1)*Math.min(1,G.speed));
   }
@@ -1471,7 +1585,7 @@ function frame(t){
 }
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({prog}));
-const start=d=>{if(d&&d.prog)prog=Object.assign(prog,d.prog);fixProg();selStage=Math.min(prog.unlocked,MAXST);buildMenu();requestAnimationFrame(frame)};
+const start=d=>{if(d&&d.prog)prog=Object.assign(prog,d.prog);fixProg();selStage=Math.min(prog.unlocked,MAXST);showTitle();requestAnimationFrame(frame)};
 hot?.ready?hot.ready(start):start(hot?.data??{});
 window.__G=()=>G;window.__flagurl=FLAGURL;window.__dbg={sim,newGame,fx,setG:v=>{G=v},drag:()=>drag,mus:()=>MUS.mode+":"+(AC&&AC.state)};
 }
