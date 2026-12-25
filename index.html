@@ -746,13 +746,13 @@ function newGame(stage,opt={}){
 
   G={autoDef:!!prog.autoDef,W,H,stage,bases,players,units:[],parts:[],rings:[],floats:[],shots:[],
     g,gw,gh,land,near,coast,mtn,rocks,cliffCv,shadowCv,glowCv,seaCv,terrCv,tctx:terrCv.getContext('2d'),
-    banners:[],st:{cap:0,sent:0,peak:0,kills:0},hist:[],histT:0,labels:[],dirty:true,time:0,speed:1,paused:false,over:false,shake:0,chk:.3,sent:false,
+    banners:[],st:{cap:0,sent:0,peak:0,kills:0,hq:0},hist:[],histT:0,labels:[],dirty:true,time:0,speed:1,paused:false,over:false,shake:0,chk:.3,sent:false,
     aiInt:Math.max(1.0,4.2-stage*0.22),sc:1,ox:0,oy:0,
     mode,mods,cfg:{stage,opt},trOn:mode!=='camp'||stage>=3,aiProd:1+Math.max(0,stage-9)*0.03,sd:false,label:opt.label||('스테이지 '+stage),spdMul:has('fast')?1.5:1,prodMul:has('rich')?1.5:1,
     intro:2.4,wave:null,prevCv:mk(gw,gh),cam:{x:W/2,y:H/2,z:1,tz:1},slow:0,flash:0,lastCap:{x:W/2,y:H/2},
     clouds:[0,1,2,3].map(()=>({x:R()*W,y:R()*H,r:90+R()*90,v:6+R()*8})),
     cmd:prog.cmd,pmul:1+prog.up.prod*.05,cdm:1-prog.up.cd*.06,lost:0,aim:null,
-    rush:players.map(()=>0),mob:players.map(()=>0)};
+    rush:players.map(()=>0),mob:players.map(()=>0),vic:players.map(()=>0)};
   if(demo){G.demo=true;G.intro=0;G.autoDef=false;G.trOn=true;players[0].ai=PERS[Math.floor(R()*3)];players[0].next=1+R();players[0].bomb=Infinity;players[0].shld=Infinity;G.sk=[];showHUD(false);tutEnd();return}
   G.sk=has('noskill')?[]:prog.load.map(id=>({id,cd:8,max:SKILLS[id].cd*G.cdm}));
   buildSkb();
@@ -966,7 +966,7 @@ const HELP=[
  {id:'multi',t:'여러 기지 한꺼번에',d:'끄는 도중 다른 내 기지 위를 지나가면 그 기지 병력도 같이 출발해.'},
  {id:'ratio',t:'보내는 양',d:'아래 병력 버튼으로 50% / 100%를 바꿔. PC에선 스페이스 키.'},
  {id:'gauge',t:'기지 게이지',d:'기지 아래 막대는 최대 병력 대비 지금 병력이야.\n꽉 찬 기지는 노랗게 반짝이고 더 안 늘어나니까 보내서 써.'},
- {id:'hq',t:'수도와 호위 기지',d:'별이 붙은 기지가 수도야. 생산이 1.5배 빠르고 받는 피해가 절반이야.\n수도에서 가장 가까운 내 기지 하나는 호위 기지(🛡★)가 돼: 생산 +20%, 받는 피해 -15%.\n바다 건너편이나 내 땅이 끊긴 월경지는 호위 기지가 될 수 없어.\n총력전(6분)이 되면 수도 생산 보너스와 호위 효과는 꺼져.\n수도를 뺏기면 그 나라는 무너져. 내 수도를 잃으면 패배.\n처음 60초 동안은 아무도 수도를 노리지 않아.'},
+ {id:'hq',t:'수도와 호위 기지',d:'별이 붙은 기지가 수도야. 생산이 1.5배 빠르고 받는 피해가 절반이야.\n수도에서 가장 가까운 내 기지 하나는 호위 기지(🛡★)가 돼: 생산 +20%, 받는 피해 -15%.\n바다 건너편이나 내 땅이 끊긴 월경지는 호위 기지가 될 수 없어.\n총력전(6분)이 되면 수도 생산 보너스와 호위 효과는 꺼져.\n적 수도를 함락하면: 그 자리가 점령 수도(👑, 생산 1.3배)가 되고, 호위 기지가 내게 항복하고(병력 절반), 15초 동안 내 모든 기지 생산 +30%, 승리 골드 +15 G.\n수도를 뺏기면 그 나라는 무너져. 내 수도를 잃으면 패배.\n처음 60초 동안은 아무도 수도를 노리지 않아.'},
  {id:'build',t:'건물과 강화',d:'포탑: 근처를 지나는 적 병사를 쏴\n공항: 빠른 비행기, 바다·산 무시\n항구: 바다에서도 빠른 상륙정\n보급창: 내 모든 기지 생산 +15%\n내 기지를 탭하면 병력을 써서 업그레이드하거나 건물을 바꿀 수 있어.'},
  {id:'sea',t:'지형',d:'걸어가는 병사는 바다와 산에서 느려져. 바다 건너편은 항구·공항으로.'},
  {id:'skill',t:'스킬',d:'아래 스킬 버튼(PC는 1·2·3 키)을 누르고 대상 기지를 탭해.\n스킬과 지휘관은 부대에서 골라.\n적도 5스테이지부터 폭격, 8스테이지부터 수도 보호막을 써.'},
@@ -1224,7 +1224,7 @@ function upCost(b){return b.lvl<3?UPC[b.lvl-1]:0}
 function upgrade(b){const c=upCost(b);if(!c||b.count<c)return false;b.count-=c;b.lvl++;
   G.rings.push({x:b.x,y:b.y,r:12,life:1,col:'#ffd24a'});if(b.owner===0){tone(660,.1,'triangle',.05);tone(880,.15,'triangle',.05,0,.1)}return true}
 const costOf=(b,tp)=>Math.round(TYPES[tp].cost*(tp==='air'&&b.owner===0&&G.cmd==='air'?.5:1));
-function convert(b,tp){const c=costOf(b,tp);if(b.tp==='hq'||b.tp===tp||b.count<c)return false;b.count-=c;b.tp=tp;
+function convert(b,tp){const c=costOf(b,tp);if(b.tp==='hq'||b.tp===tp||b.count<c)return false;b.count-=c;b.tp=tp;b.capHQ=false;
   G.rings.push({x:b.x,y:b.y,r:12,life:1,col:'#fff'});if(b.owner===0)tone(440,.12,'square',.03,1.5);return true}
 
 function toggleRally(b){
@@ -1268,7 +1268,7 @@ function hit(b,o){
     if(prev>=0)anger(prev,o,22);b.was=prev;
     if(prev===0&&G.players[o].ai)G.players[o].gr[0]=Math.max(0,G.players[o].gr[0]-15);
     G.waveAt={x:b.x,y:b.y};G.lastCap={x:b.x,y:b.y};if(o===0||prev===0)buzz(o===0?25:60);
-    if(b.tp==='hq'){b.tp='bar';if(prev>=0)collapse(prev,o)}
+    if(b.tp==='hq'){b.tp='bar';b.capHQ=true;if(prev>=0)collapse(prev,o,b)}
     const col=colOf(o);
     G.rings.push({x:b.x,y:b.y,r:10,life:1,col});
     for(let k=0;k<18;k++){const a=Math.random()*6.28,s=60+Math.random()*120;G.parts.push({x:b.x,y:b.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,col})}
@@ -1279,8 +1279,13 @@ function hit(b,o){
   }else pop();
 }
 
-function collapse(pi,by){
+function collapse(pi,by,hqB){
   const P=G.players[pi];
+  // spoils: the fallen capital's nearest land-linked base surrenders to the conqueror
+  const sur=by>=0?G.bases.find(x=>x.owner===pi&&x.guard):null;
+  if(sur){sur.owner=by;sur.count=Math.floor(sur.count/2);sur.q=[];sur.rally=false;sur.capT=1;G.rings.push({x:sur.x,y:sur.y,r:8,life:1,col:'#ffd23a'});
+    G.floats.push({x:sur.x,y:sur.y-34,t:'항복',col:'#ffe36b',life:1.2})}
+  if(by>=0){G.vic[by]=15;if(by===0){G.st.hq++;G.vicShow=true}}
   for(const b of G.bases)if(b.owner===pi){b.owner=-1;b.count=Math.floor(b.count/2);b.q=[];G.rings.push({x:b.x,y:b.y,r:8,life:1,col:'#fff'})}
   for(const u of G.units)if(u.o===pi)u.dead=true;
   G.dirty=true;G.shake=10;G.flash=1;
@@ -1288,6 +1293,7 @@ function collapse(pi,by){
   P.alive=false;
   banner(P.c.name+' 멸망',by>=0?G.players[by].c.name+'이(가) 수도를 함락했다':'수도가 무너졌다',P.c.color,2.6,P.c.id);
   SFX.hqFall();
+  if(by===0)setTimeout(()=>{if(G&&!G.over){banner('전승!','15초 동안 모든 기지 생산 +30%','#ffd23a',2.4);tone(523,.1,'triangle',.06);tone(659,.1,'triangle',.06,0,.1);tone(1047,.2,'triangle',.06,0,.2)}},1400);
 }
 function banner(t,sub,col,life=2.6,fid){G.banners.push({t,sub,col,life,max:life,fid})}
 function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
@@ -1486,11 +1492,11 @@ function sim(dt){
   for(const b of G.bases)if(b.owner>=0&&b.tp==='dep'){const sup=b.owner===0&&G.cmd==='supply';bon[b.owner]=Math.min(sup?.75:.45,bon[b.owner]+(sup?.25:.15))}
   for(const s of G.sk)s.cd=Math.max(0,s.cd-dt);
   G.tipChk=(G.tipChk||0)-dt;if(G.tipChk<=0){G.tipChk=.5;tipCheck()}
-  G.players.forEach((p,i)=>{G.rush[i]=Math.max(0,G.rush[i]-dt);G.mob[i]=Math.max(0,G.mob[i]-dt);if(p.ai){p.bomb-=dt;p.shld-=dt;
+  G.players.forEach((p,i)=>{G.rush[i]=Math.max(0,G.rush[i]-dt);G.mob[i]=Math.max(0,G.mob[i]-dt);G.vic[i]=Math.max(0,G.vic[i]-dt);if(p.ai){p.bomb-=dt;p.shld-=dt;
     for(let j=0;j<p.gr.length;j++)if(p.gr[j])p.gr[j]*=Math.exp(-dt/110)}});
   for(const b of G.bases){
     if(b.owner>=0){
-      const cap=capOf(b),r=prodOf(b,bon[b.owner])*(G.sd?(b.tp==='hq'?1.3/1.5:1):b.guard?GUARD_P:1)*G.prodMul*(b.owner===0?G.pmul:G.aiProd)*(G.mob[b.owner]>0?3:1);
+      const cap=capOf(b),r=prodOf(b,bon[b.owner])*(G.sd?(b.tp==='hq'?1.3/1.5:1):b.guard?GUARD_P:1)*G.prodMul*(b.owner===0?G.pmul:G.aiProd)*(G.mob[b.owner]>0?3:1)*(G.vic[b.owner]>0?1.3:1)*(b.capHQ?1.3:1);
       if(b.count<cap)b.count=Math.min(cap,b.count+r*dt);else if(b.count>cap)b.count=Math.max(cap,b.count-3*dt);
     }
     if(b.shield>0)b.shield=Math.max(0,b.shield-dt);
@@ -1628,13 +1634,14 @@ function finish(win,why){
     }
     desc=win?`오늘의 일일 도전을 ${fmt(t)} 만에 통과했습니다.`:lose;
   }
+  if(G.mode!=='tut'&&G.st.hq){gold+=15*G.st.hq;extra+=` · 수도 함락 +${15*G.st.hq} G`}
   prog.gold+=gold;save();
   setTimeout(()=>{
     $('endT').textContent=G.mode==='tut'?(win?'훈련 완료':'다시 도전'):win?'승리':'패배';$('endT').className=win?'win':'lose';
     $('endS').innerHTML=stars>=0?[0,1,2].map(i=>`<span class="${i<stars?'':'off'}">${i<stars?'★':'☆'}</span>`).join(''):'';
     $('endD').textContent=desc;
     $('endL').innerHTML=conds.map(c=>`<li class="${c[1]?'ok':''}">${G.mode==='camp'?(c[1]?'★ ':'☆ '):''}${c[0]}</li>`).join('');
-    const S=G.st;$('endX').innerHTML=[[S.cap,'점령'],[S.peak,'최대 기지'],[S.sent,'보낸 병력'],[fmt(t),'시간']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
+    const S=G.st,xs=[[S.cap,'점령'],...(S.hq?[[S.hq,'수도 함락']]:[]),[S.peak,'최대 기지'],[S.sent,'보낸 병력'],[fmt(t),'시간']];$('endX').style.gridTemplateColumns=`repeat(${xs.length},minmax(0,1fr))`;$('endX').innerHTML=xs.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
     $('endG').textContent='';
     $('end').hidden=false;drawGraph();
     const g0=G;let d=250;
@@ -1740,6 +1747,9 @@ function drawBase0(b,hl){
   if(b.rally&&b.owner===0){const fx=x-20,fy=y-40,w=Math.sin(performance.now()/260)*2;
     ctx.strokeStyle='#3a2a10';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(fx,fy+30);ctx.lineTo(fx,fy);ctx.stroke();
     ctx.beginPath();ctx.moveTo(fx,fy);ctx.quadraticCurveTo(fx+9,fy+2+w,fx+18,fy+6);ctx.lineTo(fx,fy+13);ctx.closePath();ctx.fillStyle='#ffd24a';ctx.fill();ctx.strokeStyle='#7a5a00';ctx.lineWidth=1;ctx.stroke()}
+  if(b.capHQ&&b.owner>=0){const cx=x-20,cy=y-24;ctx.fillStyle='#ffd23a';ctx.strokeStyle='#5a4300';ctx.lineWidth=1.2;ctx.beginPath();
+    ctx.moveTo(cx-7,cy+4);ctx.lineTo(cx-7,cy-3);ctx.lineTo(cx-3.5,cy+.5);ctx.lineTo(cx,cy-5);ctx.lineTo(cx+3.5,cy+.5);ctx.lineTo(cx+7,cy-3);ctx.lineTo(cx+7,cy+4);ctx.closePath();ctx.fill();ctx.stroke()}
+  if(b.owner>=0&&G&&G.vic&&G.vic[b.owner]>0){const a=Math.min(1,G.vic[b.owner]/2)*(.35+.25*Math.sin(performance.now()/150));ctx.strokeStyle=`rgba(255,215,80,${a})`;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(x,y+10,26,9,0,0,7);ctx.stroke()}
   if(b.guard){const sx=x-26,sy=y+23;ctx.save();ctx.translate(sx,sy);ctx.scale(1.35,1.35);ctx.translate(-sx,-sy);ctx.fillStyle=col;ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(sx,sy-7);ctx.lineTo(sx+6,sy-5);ctx.lineTo(sx+5.5,sy+2);ctx.quadraticCurveTo(sx+4,sy+6,sx,sy+8);ctx.quadraticCurveTo(sx-4,sy+6,sx-5.5,sy+2);ctx.lineTo(sx-6,sy-5);ctx.closePath();ctx.fill();ctx.stroke();
     ctx.fillStyle='#fff';ctx.font='bold 7px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('★',sx,sy);ctx.restore()}
   {const cap=capOf(b),f=Math.min(1,b.count/cap),gx=x-17,gy=y+21,gw2=34;
@@ -2120,7 +2130,7 @@ const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({prog}));
 const start=d=>{if(d&&d.prog)prog=Object.assign(prog,d.prog);fixProg();selStage=Math.min(prog.unlocked,MAXST);showTitle();requestAnimationFrame(frame)};
 hot?.ready?hot.ready(start):start(hot?.data??{});
-window.__G=()=>G;window.__flagurl=FLAGURL;window.__dbg={sim,newGame,fx,setG:v=>{G=v},drag:()=>drag,mus:()=>MUS.mode+":"+(AC&&AC.state)};
+window.__G=()=>G;window.__flagurl=FLAGURL;window.__dbg={hit,sim,newGame,fx,setG:v=>{G=v},drag:()=>drag,mus:()=>MUS.mode+":"+(AC&&AC.state)};
 }
 </script>
 </body>
