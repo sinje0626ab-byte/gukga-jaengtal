@@ -263,7 +263,7 @@ details ul{margin:6px 0 0;padding-left:20px}
 #brief .go{min-height:56px;font-size:28px;margin-top:10px;animation:none}
 #brief .lart{width:104px;height:73px}#brief .lc p{font-size:12.5px}
 .ib .lc{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);text-align:left;margin-top:12px}.ib .lc p{color:#dfe8ee}.ib .lc b{color:#fff}
-.itap{margin-top:10px;font-size:13px;color:rgba(255,255,255,.7);animation:dotP 1.2s ease-in-out infinite}
+.itap{margin-top:12px;font-size:15px;color:rgba(255,255,255,.7);animation:dotP 1.2s ease-in-out infinite}
 .cgo{width:100%;margin-top:8px}
 /* ---- title screen ---- */
 #title{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;padding:max(10px,env(safe-area-inset-top)) 14px max(16px,env(safe-area-inset-bottom));color:#fff;
@@ -809,9 +809,8 @@ function newGame(stage,opt={}){
   $('intro').hidden=false;
   const g0=G;
   if(tut){players[1].ai='훈련 상대';$('iV').innerHTML=chip(players[0])+'<span class="vs">VS</span>'+chip(players[1]);$('iM').textContent='기본 조작을 배워보자';tutSetup()}else tutEnd();
-  if(mode==='camp'&&LEARN[stage]){const nw=learnNew(stage);$('iM').innerHTML=lessonHTML(stage)+(nw?'<div class="itap">화면을 탭하면 시작</div>':'');
-    if(nw){G.intro=1e9;learnSeen(stage)}else G.intro=3.2;
-    G.lesson=LEARN[stage].h;setTimeout(()=>{if(G===g0&&!G.over&&G.intro<=0)toast(LEARN[stage].h,3000)},nw?0:3600)}
+  if(mode==='camp'&&LEARN[stage]){const nw=learnNew(stage);$('iM').innerHTML=lessonHTML(stage);if(nw)learnSeen(stage);G.lesson=LEARN[stage].h}
+  if(!tut){G.intro=1e9;$('iM').insertAdjacentHTML('beforeend','<div class="itap">화면을 탭하면 시작</div>')}
   tone(392,.12,'triangle',.05);tone(523,.12,'triangle',.05,0,.12);tone(659,.22,'triangle',.05,0,.24);
 }
 
