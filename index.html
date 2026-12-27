@@ -1785,8 +1785,8 @@ function drawBase0(b,hl){
     ctx.beginPath();ctx.arc(x,y-28,10,Math.PI,0);ctx.fillStyle=col;ctx.fill();
     rr(x-18,y-30,36,5,2);ctx.fillStyle=sh(col,.8);ctx.fill();
     ctx.fillStyle='#5a6a74';for(const dx of[-10,-2,6])ctx.fillRect(x+dx,y-21,4,7);
-    ctx.strokeStyle='#555';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(x,y-38);ctx.lineTo(x,y-64);ctx.stroke();circ(x,y-64.5,1.8);ctx.fillStyle='#ffd24a';ctx.fill();
-    if(b.owner>=0)drawFlag(G.players[b.owner].c.id,x+1,y-63,24,16,1.6,x);else{ctx.fillStyle=col;ctx.fillRect(x+1,y-63,20,13)}
+    ctx.strokeStyle='#555';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(x,y-30);ctx.lineTo(x,y-48);ctx.stroke();circ(x,y-48.5,1.8);ctx.fillStyle='#ffd24a';ctx.fill();
+    if(b.owner>=0)drawFlag(G.players[b.owner].c.id,x+1,y-47,24,16,1.6,x);else{ctx.fillStyle=col;ctx.fillRect(x+1,y-47,20,13)}
   }else{
     rr(x-11,y-27,22,23,4);ctx.fillStyle='#f6f5f1';ctx.fill();ctx.strokeStyle='#9c9a90';ctx.lineWidth=1.2;ctx.stroke();
     rr(x-13,y-31,26,8,3);ctx.fillStyle=col;ctx.fill();
