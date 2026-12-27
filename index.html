@@ -1795,6 +1795,64 @@ function drawBase(b,hl){
     return}
   drawBase0(b,hl);
 }
+/* ---------- capital landmarks: one per nation, never buildable elsewhere ---------- */
+// returns flag pole [x, bottomY, topY]
+function drawLandmark(c,id,x,y,col){
+  const P=(pts,fill,st,lw=1)=>{c.beginPath();c.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)c.lineTo(pts[i],pts[i+1]);c.closePath();c.fillStyle=fill;c.fill();if(st){c.strokeStyle=st;c.lineWidth=lw;c.stroke()}};
+  const box=(bx,by,w,h,fill,st,r=1)=>{c.beginPath();c.roundRect(bx,by,w,h,r);c.fillStyle=fill;c.fill();if(st){c.strokeStyle=st;c.lineWidth=1;c.stroke()}};
+  // curved east-asian roof: flared tips
+  const eave=(cx,by,hw,h,fill,st)=>{c.beginPath();c.moveTo(cx-hw-3,by-2.5);c.quadraticCurveTo(cx-hw+2,by+1,cx-hw+5,by);c.lineTo(cx+hw-5,by);c.quadraticCurveTo(cx+hw-2,by+1,cx+hw+3,by-2.5);
+    c.lineTo(cx+hw-5,by-h);c.lineTo(cx-hw+5,by-h);c.closePath();c.fillStyle=fill;c.fill();c.strokeStyle=st;c.lineWidth=1;c.stroke()};
+  const onion=(cx,by,s,fill,st)=>{c.beginPath();c.moveTo(cx,by-15*s);c.quadraticCurveTo(cx+1*s,by-9*s,cx+6*s,by-6.5*s);c.quadraticCurveTo(cx+8.5*s,by-2.5*s,cx+4.5*s,by);c.lineTo(cx-4.5*s,by);
+    c.quadraticCurveTo(cx-8.5*s,by-2.5*s,cx-6*s,by-6.5*s);c.quadraticCurveTo(cx-1*s,by-9*s,cx,by-15*s);c.closePath();c.fillStyle=fill;c.fill();c.strokeStyle=st;c.lineWidth=1;c.stroke()};
+  const W='#f6f5f1',WS='#9c9a90',DK='#3d4650';
+  if(id==='kr'){ // palace hall: stone terrace, red pillars, double tiled roof
+    box(x-17,y-14,34,6,'#d9d3c3',WS,1.5);box(x-13,y-26,26,12,'#ece2c9',WS,.5);
+    c.fillStyle='#b8322a';for(const dx of[-12,-5,2,9])c.fillRect(x+dx,y-26,2.6,12);
+    c.fillStyle='#5a6a74';c.fillRect(x-2.4,y-22,5,8);
+    c.fillStyle='#2f8f6b';c.fillRect(x-14,y-28,28,2.4);
+    eave(x,y-28,17,5,DK,'#1f252b');box(x-9,y-36,18,4,'#ece2c9',WS,.5);c.fillStyle='#b8322a';for(const dx of[-8,-3,2,6])c.fillRect(x+dx,y-36,1.8,4);
+    eave(x,y-36,12,5,DK,'#1f252b');c.strokeStyle='#6c7882';c.lineWidth=1.2;c.beginPath();c.moveTo(x-7,y-41);c.lineTo(x+7,y-41);c.stroke();
+    return [x+18,y-29,y-48]}
+  if(id==='jp'){ // castle keep: stone base, three white tiers, dark green roofs
+    P([x-16,y-8,x-12,y-17,x+12,y-17,x+16,y-8],'#a29d90',WS);c.strokeStyle='#8a8578';c.lineWidth=.8;c.beginPath();c.moveTo(x-14,y-12.5);c.lineTo(x+14,y-12.5);c.stroke();
+    box(x-11,y-24,22,7,W,WS,.5);eave(x,y-24,14,3.5,'#3f5a5c','#26393a');
+    box(x-8,y-31,16,5,W,WS,.5);eave(x,y-31,11,3.5,'#3f5a5c','#26393a');
+    box(x-5,y-37,10,4.5,W,WS,.5);P([x-9,y-36.5,x,y-43,x+9,y-36.5],'#3f5a5c','#26393a');
+    c.fillStyle='#3a3f44';for(const dx of[-7,-2,3])c.fillRect(x+dx,y-22,2.6,3);for(const dx of[-4.5,1.5])c.fillRect(x+dx,y-29.5,2.4,2.5);
+    c.fillStyle='#e8b923';circ(x-8,y-37.5,1.2);c.fill();circ(x+8,y-37.5,1.2);c.fill();
+    return [x+16,y-18,y-46]}
+  if(id==='ru'){ // cathedral: onion domes
+    box(x-14,y-22,28,14,'#f2ece0',WS,1);c.fillStyle='#b8322a';c.fillRect(x-14,y-22,28,2.2);
+    c.fillStyle='#5a6a74';for(const dx of[-10,-2.5,5]){c.beginPath();c.roundRect(x+dx,y-17,5,8,[2.5,2.5,0,0]);c.fill()}
+    for(const [dx,f] of [[-10,'#d2453a'],[10,'#3f9a6b']]){box(x+dx-3,y-27,6,5,W,WS,.5);onion(x+dx,y-27,.62,f,'#2a2f33');c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=1;c.beginPath();c.moveTo(x+dx-2.5,y-29);c.lineTo(x+dx+2.5,y-33);c.stroke()}
+    box(x-4.5,y-31,9,9,W,WS,.5);onion(x,y-31,1,'#e8b923','#7a5a00');
+    c.strokeStyle='#e8b923';c.lineWidth=1.3;c.beginPath();c.moveTo(x,y-46);c.lineTo(x,y-50);c.moveTo(x-2,y-48.5);c.lineTo(x+2,y-48.5);c.stroke();
+    return [x+17,y-22,y-41]}
+  if(id==='us'){ // capitol: wings, columns, white dome
+    box(x-18,y-19,36,11,W,WS,1);c.strokeStyle='#c9c6bc';c.lineWidth=1;c.beginPath();for(let dx=-15;dx<=15;dx+=3.4){if(Math.abs(dx)<6)continue;c.moveTo(x+dx,y-17);c.lineTo(x+dx,y-9)}c.stroke();
+    P([x-7,y-19,x,y-24,x+7,y-19],W,WS);box(x-7,y-19,14,11,W,WS,.5);c.beginPath();for(const dx of[-5,-2,1,4]){c.moveTo(x+dx+.5,y-18);c.lineTo(x+dx+.5,y-9)}c.strokeStyle='#c9c6bc';c.stroke();
+    box(x-7.5,y-30,15,6,W,WS,.5);c.beginPath();for(let dx=-6;dx<=6;dx+=2.4){c.moveTo(x+dx,y-29);c.lineTo(x+dx,y-25)}c.stroke();
+    c.beginPath();c.arc(x,y-30,8,Math.PI,0);c.closePath();c.fillStyle=W;c.fill();c.strokeStyle=WS;c.lineWidth=1;c.stroke();
+    c.strokeStyle='#d6d3c9';c.beginPath();c.moveTo(x-4,y-30);c.quadraticCurveTo(x-3.5,y-36,x,y-38);c.moveTo(x+4,y-30);c.quadraticCurveTo(x+3.5,y-36,x,y-38);c.stroke();
+    box(x-1.8,y-42,3.6,4,W,WS,.5);c.fillStyle='#8a8f93';circ(x,y-43.5,1.3);c.fill();
+    return [x+16,y-19,y-38]}
+  if(id==='cn'){ // red gate tower with golden tiled roofs
+    box(x-16,y-18,32,10,'#b8322a','#7d1d17',1);c.fillStyle='#3a2a20';for(const dx of[-9,0,9]){c.beginPath();c.roundRect(x+dx-2.5,y-15,5,7,[2.5,2.5,0,0]);c.fill()}
+    eave(x,y-18,18,5,'#e8b923','#9a7410');
+    box(x-12,y-30,24,7,'#c4372e','#7d1d17',.5);c.fillStyle='#f0d27a';for(const dx of[-9,-4,1,6])c.fillRect(x+dx,y-28.5,2.6,4);
+    eave(x,y-30,15,4,'#e8b923','#9a7410');eave(x,y-35,11,4,'#e8b923','#9a7410');
+    c.fillStyle='#e8b923';c.fillRect(x-8,y-40,16,1.6);
+    return [x+17,y-19,y-44]}
+  // 추모공화국 (and fallback): arched hall with a star-tipped spire in the nation colour
+  box(x-15,y-18,30,10,W,WS,1.5);
+  for(const dx of[-15,9]){box(x+dx,y-26,6,8,W,WS,.5);P([x+dx-1,y-26,x+dx+3,y-31,x+dx+7,y-26],col,sh(col,.6))}
+  c.fillStyle='#5a6a74';c.beginPath();c.roundRect(x-3,y-15,6,7,[3,3,0,0]);c.fill();
+  c.fillStyle='#5a6a74';for(const dx of[-11,7])c.fillRect(x+dx,y-15,3,3.5);
+  P([x-4.5,y-18,x-1.8,y-40,x+1.8,y-40,x+4.5,y-18],col,sh(col,.55));
+  c.fillStyle='rgba(255,255,255,.35)';c.fillRect(x-1,y-37,1.2,17);
+  icd(c,'star',x,y-43.5,11);
+  return [x+16,y-18,y-42]}
 function drawBase0(b,hl){
   const col=colOf(b.owner),x=b.x,y=b.y;
   ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(x,y+12,23,8,0,0,Math.PI*2);ctx.fill();
@@ -1851,12 +1909,9 @@ function drawBase0(b,hl){
     rr(x-1,y-12,6,8,2);ctx.fillStyle='#5f8a4e';ctx.fill();ctx.strokeStyle='#3d5a31';ctx.lineWidth=1;ctx.stroke();ctx.beginPath();ctx.moveTo(x-1,y-9.5);ctx.lineTo(x+5,y-9.5);ctx.stroke();
     crate(x+5,y-19,11);crate(x+6.5,y-28,8);
   }else if(tp==='hq'){
-    rr(x-16,y-28,32,24,4);ctx.fillStyle='#f6f5f1';ctx.fill();ctx.strokeStyle='#9c9a90';ctx.lineWidth=1.2;ctx.stroke();
-    ctx.beginPath();ctx.arc(x,y-28,10,Math.PI,0);ctx.fillStyle=col;ctx.fill();
-    rr(x-18,y-30,36,5,2);ctx.fillStyle=sh(col,.8);ctx.fill();
-    ctx.fillStyle='#5a6a74';for(const dx of[-10,-2,6])ctx.fillRect(x+dx,y-21,4,7);
-    ctx.strokeStyle='#555';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(x,y-30);ctx.lineTo(x,y-52);ctx.stroke();circ(x,y-52.5,1.8);ctx.fillStyle='#ffd24a';ctx.fill();
-    if(b.owner>=0)drawFlag(G.players[b.owner].c.id,x+1,y-51,24,16,1.6,x);else{ctx.fillStyle=col;ctx.fillRect(x+1,y-51,20,13)}
+    const cid=b.owner>=0?G.players[b.owner].c.id:'';const fp=drawLandmark(ctx,cid,x,y,col);
+    ctx.strokeStyle='#555';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(fp[0],fp[1]);ctx.lineTo(fp[0],fp[2]);ctx.stroke();circ(fp[0],fp[2]-.5,1.8);ctx.fillStyle='#ffd24a';ctx.fill();
+    if(b.owner>=0)drawFlag(cid,fp[0]+1,fp[2]+1,22,14.6,1.6,x);else{ctx.fillStyle=col;ctx.fillRect(fp[0]+1,fp[2]+1,18,12)}
   }else{
     rr(x-11,y-27,22,23,4);ctx.fillStyle='#f6f5f1';ctx.fill();ctx.strokeStyle='#9c9a90';ctx.lineWidth=1.2;ctx.stroke();
     rr(x-13,y-31,26,8,3);ctx.fillStyle=col;ctx.fill();
