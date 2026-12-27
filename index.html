@@ -1760,26 +1760,52 @@ function drawBase0(b,hl){
   if(b.danger&&b.owner===0){ctx.strokeStyle=`rgba(255,70,70,${.5+.5*Math.sin(performance.now()/120)})`;ctx.lineWidth=b.tp==='hq'?4:3;circ(x,y-6,b.tp==='hq'?33:30);ctx.stroke()}
   if(hl){ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.setLineDash([5,4]);circ(x,y-6,29);ctx.stroke();ctx.setLineDash([])}
   const tp=b.tp;
+  const W='#f6f5f1',WS='#9c9a90',WIN='#5a6a74';
+  const pflag=(px,y0,y1)=>{ctx.strokeStyle='#555';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(px,y0);ctx.lineTo(px,y1);ctx.stroke();
+    if(b.owner>=0)drawFlag(G.players[b.owner].c.id,px,y1-1,13,8.7,1.1,x);else{ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(px,y1);ctx.lineTo(px+11,y1+3.5+Math.sin(performance.now()/170+x)*1.8);ctx.lineTo(px,y1+7);ctx.fill()}};
+  const crate=(cx,cy,w)=>{rr(cx,cy,w,w,1.5);ctx.fillStyle='#c9a26b';ctx.fill();ctx.strokeStyle='#7a5f3a';ctx.lineWidth=1.1;ctx.stroke();
+    ctx.beginPath();ctx.moveTo(cx+1.5,cy+1.5);ctx.lineTo(cx+w-1.5,cy+w-1.5);ctx.moveTo(cx+w-1.5,cy+1.5);ctx.lineTo(cx+1.5,cy+w-1.5);ctx.lineWidth=.9;ctx.stroke()};
   if(tp==='tur'){
-    circ(x,y-6,12);ctx.fillStyle=sh(col,.7);ctx.fill();
-    circ(x,y-9,11);ctx.fillStyle=col;ctx.fill();
-    ctx.save();ctx.translate(x,y-9);ctx.rotate(b.ang);rr(0,-3.5,21,7,2);ctx.fillStyle='#34393d';ctx.fill();ctx.restore();
-    circ(x,y-9,5.5);ctx.fillStyle='#2b3034';ctx.fill();
+    // stone bunker + domed gun turret
+    rr(x-15,y-17,30,13,5);ctx.fillStyle='#a19e94';ctx.fill();
+    rr(x-15,y-19,30,10,5);ctx.fillStyle='#d3d0c6';ctx.fill();ctx.strokeStyle=WS;ctx.lineWidth=1;ctx.stroke();
+    ctx.strokeStyle='#b3b0a6';ctx.lineWidth=1;ctx.beginPath();for(const dx of[-8,0,8]){ctx.moveTo(x+dx,y-17);ctx.lineTo(x+dx,y-10)}ctx.moveTo(x-14,y-13.5);ctx.lineTo(x+14,y-13.5);ctx.stroke();
+    rr(x-12,y-22,24,5,2);ctx.fillStyle=col;ctx.fill();
+    pflag(x-12,y-21,y-36);
+    ctx.save();ctx.translate(x,y-24);ctx.rotate(b.ang);rr(2,-2.6,17,5.2,2);ctx.fillStyle='#3a4046';ctx.fill();rr(16,-3.7,5,7.4,1.5);ctx.fillStyle='#22272b';ctx.fill();ctx.restore();
+    ctx.beginPath();ctx.arc(x,y-21,9,Math.PI,0);ctx.closePath();ctx.fillStyle=W;ctx.fill();ctx.strokeStyle=WS;ctx.lineWidth=1.1;ctx.stroke();
+    circ(x-1.5,y-25.5,2.4);ctx.fillStyle=sh(col,.8);ctx.fill();
   }else if(tp==='air'){
-    rr(x-17,y-12,34,9,3);ctx.fillStyle='#4a5157';ctx.fill();
-    ctx.fillStyle='#fff';for(let i=-12;i<=10;i+=7)ctx.fillRect(x+i,y-8.5,4,1.6);
-    rr(x+6,y-30,9,18,2);ctx.fillStyle='#f6f5f1';ctx.fill();ctx.strokeStyle='#9c9a90';ctx.lineWidth=1;ctx.stroke();
-    rr(x+3,y-35,15,7,2);ctx.fillStyle=col;ctx.fill();
-    ctx.save();ctx.translate(x-6,y-22);ctx.fillStyle=col;ctx.strokeStyle=sh(col,.5);ctx.lineWidth=1;
-    ctx.beginPath();ctx.moveTo(0,-9);ctx.lineTo(2.5,-2);ctx.lineTo(10,2);ctx.lineTo(2.5,3);ctx.lineTo(2,8);ctx.lineTo(5,10);ctx.lineTo(-5,10);ctx.lineTo(-2,8);ctx.lineTo(-2.5,3);ctx.lineTo(-10,2);ctx.lineTo(-2.5,-2);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+    // runway, arched hangar, control tower
+    rr(x-18,y-8,36,6,2);ctx.fillStyle='#4a5157';ctx.fill();ctx.fillStyle='#fff';for(let i=-14;i<=12;i+=7)ctx.fillRect(x+i,y-5.8,3.5,1.4);
+    rr(x-17,y-19,21,12,1.5);ctx.fillStyle=W;ctx.fill();ctx.strokeStyle=WS;ctx.lineWidth=1;ctx.stroke();
+    ctx.beginPath();ctx.ellipse(x-6.5,y-19,11.5,8.5,0,Math.PI,0);ctx.closePath();ctx.fillStyle=col;ctx.fill();ctx.strokeStyle=sh(col,.6);ctx.lineWidth=1;ctx.stroke();
+    ctx.strokeStyle=sh(col,1.25);ctx.lineWidth=1;ctx.beginPath();for(const dx of[-4,0,4]){ctx.moveTo(x-6.5+dx*1.9,y-19);ctx.lineTo(x-6.5+dx*1.6,y-19-Math.sqrt(Math.max(0,1-(dx*1.6/11.5)**2))*8.2)}ctx.stroke();
+    rr(x-13,y-16,13,9,1);ctx.fillStyle=WIN;ctx.fill();ctx.strokeStyle='#46545d';ctx.lineWidth=.8;ctx.beginPath();for(let i=1;i<4;i++){ctx.moveTo(x-13+i*3.25,y-16);ctx.lineTo(x-13+i*3.25,y-7)}ctx.stroke();
+    rr(x+8,y-30,7,23,1.5);ctx.fillStyle=W;ctx.fill();ctx.strokeStyle=WS;ctx.lineWidth=1;ctx.stroke();
+    rr(x+5,y-37,13,7,2);ctx.fillStyle='#8fd0ef';ctx.fill();ctx.strokeStyle='#3d5866';ctx.lineWidth=1.1;ctx.stroke();ctx.fillStyle='rgba(255,255,255,.6)';ctx.fillRect(x+7,y-35.5,3,4);
+    rr(x+4.5,y-39.5,14,3.2,1.2);ctx.fillStyle=col;ctx.fill();
+    pflag(x+11.5,y-39.5,y-50);
   }else if(tp==='port'){
-    rr(x-17,y-14,34,10,3);ctx.fillStyle='#6b8fa3';ctx.fill();
-    ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(x-15,y-24);ctx.lineTo(x+15,y-24);ctx.lineTo(x+10,y-15);ctx.lineTo(x-11,y-15);ctx.closePath();ctx.fill();
-    rr(x-6,y-32,11,8,2);ctx.fillStyle='#f6f5f1';ctx.fill();ctx.strokeStyle='#9c9a90';ctx.lineWidth=1;ctx.stroke();
-    ctx.strokeStyle='#555';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+12,y-10);ctx.lineTo(x+12,y-40);ctx.lineTo(x+2,y-40);ctx.stroke();
+    // wooden pier, gabled warehouse, dock crane
+    rr(x-18,y-9,36,6,1.5);ctx.fillStyle='#a8794a';ctx.fill();ctx.strokeStyle='#7a5530';ctx.lineWidth=.9;ctx.beginPath();for(let i=-12;i<=12;i+=6){ctx.moveTo(x+i,y-9);ctx.lineTo(x+i,y-3)}ctx.stroke();
+    rr(x-16,y-21,18,12,1.5);ctx.fillStyle=W;ctx.fill();ctx.strokeStyle=WS;ctx.lineWidth=1;ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x-18.5,y-20);ctx.lineTo(x-7,y-29);ctx.lineTo(x+4.5,y-20);ctx.closePath();ctx.fillStyle=col;ctx.fill();ctx.strokeStyle=sh(col,.6);ctx.stroke();
+    rr(x-10,y-17,6,8,1);ctx.fillStyle=WIN;ctx.fill();
+    pflag(x-7,y-29,y-40);
+    ctx.fillStyle='#f0b429';ctx.strokeStyle='#8a6410';ctx.lineWidth=1;
+    ctx.fillRect(x+8,y-31,3.5,22);ctx.strokeRect(x+8,y-31,3.5,22);
+    ctx.beginPath();ctx.moveTo(x+7,y-31);ctx.lineTo(x+18.5,y-31);ctx.lineTo(x+18.5,y-28.5);ctx.lineTo(x+7,y-28.5);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.strokeStyle='#333';ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(x+16.5,y-28.5);ctx.lineTo(x+16.5,y-21);ctx.stroke();
+    rr(x+13.5,y-21,6,5,1);ctx.fillStyle=col;ctx.fill();ctx.strokeStyle=sh(col,.6);ctx.stroke();
   }else if(tp==='dep'){
-    const box=(bx,by,w)=>{rr(bx,by,w,w,2);ctx.fillStyle='#c9a26b';ctx.fill();ctx.strokeStyle='#7a5f3a';ctx.lineWidth=1;ctx.stroke();ctx.fillStyle=col;ctx.fillRect(bx,by,w,3)};
-    box(x-15,y-20,13);box(x,y-20,13);box(x-8,y-32,13);
+    // supply shed, stacked crates, fuel barrels
+    rr(x-17,y-19,16,11,1.5);ctx.fillStyle=W;ctx.fill();ctx.strokeStyle=WS;ctx.lineWidth=1;ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x-19,y-18);ctx.lineTo(x-16,y-25);ctx.lineTo(x-2,y-25);ctx.lineTo(x+1,y-18);ctx.closePath();ctx.fillStyle=col;ctx.fill();ctx.strokeStyle=sh(col,.6);ctx.stroke();
+    rr(x-12,y-16,6,8,1);ctx.fillStyle=WIN;ctx.fill();
+    pflag(x-9,y-25,y-37);
+    rr(x-1,y-12,6,8,2);ctx.fillStyle='#5f8a4e';ctx.fill();ctx.strokeStyle='#3d5a31';ctx.lineWidth=1;ctx.stroke();ctx.beginPath();ctx.moveTo(x-1,y-9.5);ctx.lineTo(x+5,y-9.5);ctx.stroke();
+    crate(x+5,y-19,11);crate(x+6.5,y-28,8);
   }else if(tp==='hq'){
     rr(x-16,y-28,32,24,4);ctx.fillStyle='#f6f5f1';ctx.fill();ctx.strokeStyle='#9c9a90';ctx.lineWidth=1.2;ctx.stroke();
     ctx.beginPath();ctx.arc(x,y-28,10,Math.PI,0);ctx.fillStyle=col;ctx.fill();
