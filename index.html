@@ -1017,7 +1017,7 @@ const HELP=[
  {id:'ratio',t:'보내는 양',d:'아래 병력 버튼으로 <em>50% / 100%</em>.\nPC: 스페이스'},
  {id:'gauge',t:'기지 게이지',d:'기지 밑 막대 = 지금 병력 / 최대 병력.\n꽉 차면 <em>반짝반짝</em>, 더 안 늘어나. 얼른 써!'},
  {id:'hq',t:'수도와 호위 기지',d:'별 달린 기지가 <em>수도</em>. 생산 <em>1.5배</em>, 받는 피해 <em>절반</em>.\n수도 옆 내 기지 하나는 <em>호위 기지</em>(방패): 생산 <em>+20%</em>, 피해 <em>-15%</em>. 바다 건너·끊긴 땅은 안 돼.\n적 수도 함락 → <em>점령 수도</em>(왕관, 생산 1.3배) + 호위 기지 항복 + 15초 생산 <em>+30%</em> + <em>15 G</em>.\n내 수도 뺏기면 패배. 처음 60초는 수도 공격 없음.'},
- {id:'build',t:'건물과 강화',d:'<em>포탑</em> 지나가는 적을 쏴\n<em>공항</em> 비행기, 바다·산 무시\n<em>항구</em> 바다 위 빠른 상륙정\n<em>보급창</em> 모든 기지 생산 +15%\n내 기지를 탭 → 강화하거나 건물 변경'},
+ {id:'build',t:'건물과 강화',d:'<em>포탑</em> 지나가는 적을 쏴\n<em>공항</em> 비행기, 바다·산 무시\n<em>항구</em> 바다 위 빠른 상륙정\n<em>보급창</em> 모든 기지 생산 +15%\n내 기지를 탭 → 강화하거나 건물 변경\n기지 왼쪽 계급장: <em>은색 1줄 = Lv2</em>, <em>금색 2줄 = Lv3</em>'},
  {id:'sea',t:'지형',d:'걸어가면 <em>바다·산에서 느려</em>.\n바다 건너편은 항구·공항으로.'},
  {id:'skill',t:'스킬',d:'스킬 버튼(PC 1·2·3) 누르고 → <em>대상 기지 탭</em>.\n스킬·지휘관은 <em>부대</em>에서 골라.\n적도 5스테이지부터 <em>폭격</em>, 8스테이지부터 <em>보호막</em>.'},
  {id:'rally',t:'집결지 · 자동 방어',d:'기지를 탭해 <em>집결지</em> 지정(최대 3곳). 꽉 찬 병력이 거기로 모여.\n<em>자동</em> 버튼을 켜면 공격받는 기지를 근처에서 알아서 지원.'},
@@ -1762,6 +1762,7 @@ function drawBase0(b,hl){
   ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(x,y+12,23,8,0,0,Math.PI*2);ctx.fill();
   rr(x-19,y-4,38,18,7);ctx.fillStyle='#b9b8b0';ctx.fill();
   rr(x-19,y-8,38,17,7);ctx.fillStyle='#ecebe4';ctx.fill();
+  if(b.lvl>=2){rr(x-19,y-8,38,17,7);ctx.strokeStyle=b.lvl>=3?'#e6b422':'#a9b7c0';ctx.lineWidth=2.2;ctx.stroke()}
   if(b.danger&&b.owner===0){ctx.strokeStyle=`rgba(255,70,70,${.5+.5*Math.sin(performance.now()/120)})`;ctx.lineWidth=b.tp==='hq'?4:3;circ(x,y-6,b.tp==='hq'?33:30);ctx.stroke()}
   if(hl){ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.setLineDash([5,4]);circ(x,y-6,29);ctx.stroke();ctx.setLineDash([])}
   const tp=b.tp;
@@ -1841,7 +1842,11 @@ function drawBase0(b,hl){
       for(let i=0;i<3;i++){const a=T2*1.6+i*2.094+b.x,rad=30+Math.sin(T2*3+i)*3,sx=x+Math.cos(a)*rad,sy=y-6+Math.sin(a)*rad*.8,z=3.2+2.6*Math.max(0,Math.sin(T2*5+i*1.7));
         ctx.fillStyle='#fff6c2';ctx.beginPath();ctx.moveTo(sx,sy-z*1.6);ctx.lineTo(sx+z*.45,sy-z*.45);ctx.lineTo(sx+z*1.6,sy);ctx.lineTo(sx+z*.45,sy+z*.45);ctx.lineTo(sx,sy+z*1.6);ctx.lineTo(sx-z*.45,sy+z*.45);ctx.lineTo(sx-z*1.6,sy);ctx.lineTo(sx-z*.45,sy-z*.45);ctx.closePath();ctx.strokeStyle="rgba(122,90,0,.8)";ctx.lineWidth=1;ctx.stroke();ctx.fill()}}
   }
-  for(let i=0;i<b.lvl;i++){circ(x-8+i*8,y+7,2.6);ctx.fillStyle='#ffd24a';ctx.fill();ctx.strokeStyle='#7a5a00';ctx.lineWidth=1;ctx.stroke()}
+  if(b.lvl>=2){// rank tag: Lv2 silver one chevron, Lv3 gold two chevrons
+    const lc=b.lvl>=3?'#ffd23a':'#d5dee4',tx=x-19,ty=y+2;ctx.save();ctx.translate(tx,ty);
+    rr(-6.5,-7,13,14,3.5);ctx.fillStyle='#13202b';ctx.fill();ctx.strokeStyle=lc;ctx.lineWidth=1.6;ctx.stroke();
+    ctx.strokeStyle=lc;ctx.lineWidth=2.1;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();
+    const rows=b.lvl>=3?[-2.6,1.8]:[-.4];for(const r of rows){ctx.moveTo(-3.4,r+2);ctx.lineTo(0,r-1.2);ctx.lineTo(3.4,r+2)}ctx.stroke();ctx.restore()}
   const s=1+b.bump*.3;
   circ(x+19,y+6,13*s);ctx.fillStyle=b.owner<0?'#8d8a80':(b.owner===0&&(b.hitT||0)>.4?'#e0453a':sh(col,.85));ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
   ctx.fillStyle='#fff';ctx.font=`${Math.round(13*s)}px "Do Hyeon",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
