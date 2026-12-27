@@ -330,7 +330,7 @@ h3,.sub,#stInfo,.note,.mlab,.bm,.it span,.mcard small,.mods small,.week,.wk2 div
 .hc p em,#tip p em,.lc p em,#tut p em,.ib .lc p em{font-style:normal;color:#ffd23a}
 .hc p .ic.in{width:18px;height:18px;margin-right:2px}
 .ghost,.back,#pop button.alt,#tip .tb .more,.hnav button{background:#2a4d66;color:#fff;border:2px solid #0a1520;box-shadow:inset 0 2px 0 rgba(255,255,255,.14),0 4px 0 #0a1520}
-.big,#pop button:not(.alt):not(.rl),#tip .tb .ok,#tutNext{background:linear-gradient(180deg,#ffe57a,#ffc21a 60%,#f5a800);color:#3a2400;border:2px solid #0a1520;box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 4px 0 #0a1520}
+.big,#pop button:not(.alt):not(.rl):not(.mv),#tip .tb .ok,#tutNext{background:linear-gradient(180deg,#ffe57a,#ffc21a 60%,#f5a800);color:#3a2400;border:2px solid #0a1520;box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 4px 0 #0a1520}
 .tabs,.seg2,.it,.cty,.stg,.card,.mods div,.cond li,.stx div,.seg button,.opt button,#endC,.hc,.lc{background:#0e2334;color:#eaf2f7}
 .tabs button,.seg2 button{color:#b9cdda}
 .tabs button.on,.seg2 button.on{background:#ffd23a;color:#13202b}
@@ -351,7 +351,8 @@ h3,.sub,#stInfo,.note,.mlab,.bm,.it span,.mcard small,.mods small,.week,.wk2 div
 .ib{border:3px solid #0a1520;box-shadow:inset 0 0 0 2px #3c6a8a,0 6px 0 #0a1520}
 .tstat span,.chd .pill{display:inline-flex;align-items:center;gap:4px}
 #toast{display:flex;align-items:center;gap:6px}
-#pop .rl{display:flex;align-items:center;justify-content:center;gap:6px}
+#pop .rl,#pop .mv{display:flex;align-items:center;justify-content:center;gap:6px}
+#pop .mv{background:#6b4fd0;color:#fff;border:2px solid #0a1520;box-shadow:inset 0 2px 0 rgba(255,255,255,.18),0 3px 0 #0a1520}
 .lc .lab{border:2px solid #0a1520}
 .hc b,.lc b,#tip b{font-family:"Black Han Sans",sans-serif;font-weight:400;letter-spacing:.5px}
 .hc b{font-size:20px}.hc p{font-size:15.5px;line-height:1.55}.lc p{font-size:14.5px}#brief .lc p{font-size:14px}#tip p{font-size:14.5px}#tip b{font-size:16px}
@@ -795,7 +796,7 @@ function newGame(stage,opt={}){
     intro:2.4,wave:null,prevCv:mk(gw,gh),cam:{x:W/2,y:H/2,z:1,tz:1},slow:0,flash:0,lastCap:{x:W/2,y:H/2},
     clouds:[0,1,2,3].map(()=>({x:R()*W,y:R()*H,r:90+R()*90,v:6+R()*8})),
     cmd:prog.cmd,pmul:1+prog.up.prod*.05,cdm:1-prog.up.cd*.06,lost:0,aim:null,
-    rush:players.map(()=>0),mob:players.map(()=>0),vic:players.map(()=>0)};
+    rush:players.map(()=>0),mob:players.map(()=>0),vic:players.map(()=>0),mv:players.map(()=>null),mvCd:players.map(()=>0)};
   if(demo){G.demo=true;G.intro=0;G.autoDef=false;G.trOn=true;players[0].ai=PERS[Math.floor(R()*3)];players[0].next=1+R();players[0].bomb=Infinity;players[0].shld=Infinity;G.sk=[];showHUD(false);tutEnd();return}
   G.sk=has('noskill')?[]:prog.load.map(id=>({id,cd:8,max:SKILLS[id].cd*G.cdm}));
   buildSkb();
@@ -981,6 +982,7 @@ const TIPDEF={
   lost:{ic:'flagw',t:'기지를 뺏겼어',d:'방금 뺏긴 기지는 텅 비어 있어. <em>바로 되찾을 기회</em>.',help:'drag'},
   many:{ic:'shield',t:'기지가 많아졌어',d:'<em>자동</em>을 켜면 공격받는 기지를 알아서 지켜. 탭해서 집결지도 찍어 봐.',help:'rally',el:'bAuto'},
   guard:{ic:'shield',t:'수도 호위 기지',d:'수도 옆 기지 하나는 생산 <em>+20%</em>, 피해 <em>-15%</em>. 바다 건너·끊긴 땅은 제외.',help:'hq'},
+  move:{ic:'crown',t:'수도를 옮길 수 있어',d:'안쪽 기지를 탭 → <em>수도 이전</em>. 병력 30, 10초 동안 그 기지를 지켜내면 거기가 새 수도.',help:'move'},
   upg:{ic:'up',t:'기지 강화',d:'병력 넉넉한 기지를 탭 → <em>업그레이드</em>. 더 많이, 더 빨리 모여.',help:'build'}};
 let tipCur=null,tipTimer=0;
 const tipsOn=()=>!prog.tipsOff;
@@ -1005,6 +1007,7 @@ function tipCheck(){
   if(!seen.ratio&&st>=2&&G.time>50&&!G.ratioUsed&&G.st.sent>=40)return tipShow('ratio');
   if(!seen.skill&&G.sk.length&&G.time>45&&!G.skUsed&&G.sk.some(s=>s.cd<=0))return tipShow('skill');
   if(!seen.upg&&st>=3&&G.time>35&&!G.popUsed){const ub=mine.find(b=>{const c=upCost(b);return c&&b.count>=c+12});if(ub)return tipShow('upg',ub)}
+  if(!seen.move&&G.time>40){const hq=mine.find(b=>b.tp==='hq');if(hq&&hq.danger){const c=mine.find(b=>b!==hq&&b.count>=MOVE_COST);if(c)return tipShow('move',c)}}
   if(!seen.many&&mine.length>=7&&!G.autoDef&&!mine.some(b=>b.rally))return tipShow('many')}
 function tipDraw(){if(!tipCur||!tipCur.b||!G)return;const b=tipCur.b,t=performance.now()/1000,pu=.5+.5*Math.sin(t*7);
   ctx.strokeStyle='#ffd23a';ctx.lineWidth=4;ctx.globalAlpha=.6+pu*.4;ctx.beginPath();ctx.arc(b.x,b.y-6,34+pu*6,0,7);ctx.stroke();
@@ -1025,6 +1028,7 @@ const HELP=[
  {id:'traits',t:'나라별 성향',d:'추모공화국 <em>불굴</em> · 한국 <em>전략가</em> · 일본 <em>기습</em>\n러시아 <em>진격</em> · 미국 <em>신중</em> · 중국 <em>야망</em>\n성향은 나라마다 고정, 성격(돌격형 등)은 판마다 바뀌어.'},
  {id:'revenge',t:'복수',d:'많이 때린 나라일수록 <em>너를 노려</em>.\n시간이 지나면 잊어.'},
  {id:'border',t:'국경 감각',d:'적은 국경에 쌓인 병력을 보고 판단해.\n자기가 세면 <em>먼저 치고</em>, 약하면 <em>국경을 굳혀</em>.\n너무 쌓으면 선제공격을 부르고, 너무 비우면 뚫려.'},
+ {id:'move',t:'수도 이전 (천도)',d:'내 기지를 탭 → <em>수도 이전</em> (병력 <em>30</em>).\n<em>10초</em> 동안 그 기지를 지켜내면 거기가 새 수도, 옛 수도는 병영이 돼.\n도중에 뺏기면 실패. 한 번 옮기면 <em>2분</em> 쉬어야 해.\n적도 수도가 위험하면 안쪽으로 도망가.'},
  {id:'sd',t:'총력전과 항복',d:'<em>6분</em>: 수도 보너스·호위 효과 끝, 총력전 시작.\n<em>8분</em> 뒤 기지 75%를 먹은 나라가 나오면 나머지는 항복.'},
  {id:'stars',t:'별 3개',d:`${I('star','in')} 승리\n${I('star','in')} 목표 시간 안에 승리\n${I('star','in')} 기지를 하나도 안 뺏기고 승리`}];
 function buildHelp(){const c=$('hcar');if(c.childElementCount)return;
@@ -1102,6 +1106,11 @@ function lessonArt(c,t){
   else if(k==='gauge'){land(60,46,46,30);const p=cyc(4),f=Math.min(1,p*1.6);base(60,50,me,Math.round(f*40),null,1.35);
     rr(42,64,36,5,2.5);x.fillStyle='#2b3034';x.fill();rr(42,64,36*f,5,2.5);x.fillStyle=f>=1?'#ffd24a':me;x.fill();
     if(f>=1)for(let i=0;i<3;i++){const a=t*3+i*2.1;icd(x,'spark',60+Math.cos(a)*22,42+Math.sin(a)*14,9)}}
+  else if(k==='move'){land(60,46,56,32);const p=cyc(3.2),k2=Math.min(1,p*1.25);
+    base(30,52,me,24,k2<1?'hq':'bar',1.15);base(88,44,me,30,k2<1?'bar':'hq',1.15);
+    x.strokeStyle='rgba(0,0,0,.45)';x.lineWidth=4;x.beginPath();x.arc(88,40,17,0,7);x.stroke();
+    x.strokeStyle='#ffd23a';x.lineWidth=3;x.lineCap='round';x.beginPath();x.arc(88,40,17,-Math.PI/2,-Math.PI/2+Math.PI*2*k2);x.stroke();x.lineCap='butt';
+    const cx=k2<1?30+58*k2:88,cy=k2<1?24-Math.sin(k2*Math.PI)*10:20;icd(x,'crown',cx,cy,12)}
   else if(k==='hq'){land(60,46,56,32);x.strokeStyle=me;x.globalAlpha=.6;x.lineWidth=2;x.setLineDash([2,4]);x.lineDashOffset=-t*10;x.beginPath();x.moveTo(78,56);x.lineTo(38,44);x.stroke();x.setLineDash([]);x.globalAlpha=1;
     base(80,54,me,30,'hq',1.3);base(36,46,me,18);icd(x,'shield',22,52,10);stream(4,14,32,38,E,(t*.8)%1,4);
     lbl(Math.sin(t*3)>0?'생산 1.5배':'호위 +20%',82,20,'#13202b',8)}
@@ -1424,6 +1433,7 @@ function borderSense(pi,P,mine,pers,tr,busy,leader){
 }
 function aiThink(pi){
   const P=G.players[pi],mine=G.bases.filter(b=>b.owner===pi);if(!mine.length)return;
+  aiMove(pi,mine);
   const pers=P.ai,R=Math.random,tr=G.trOn?P.c.id:'';
   const reserve=tr==='ru'?1:(pers==='방어형'?6:pers==='돌격형'?1:3)+(tr==='us'?2:0);
   const margin=Math.max(.5,(pers==='돌격형'?2:pers==='방어형'?6:4)+(tr==='us'?3:0)-(tr==='kr'?1:0)-(tr==='ru'?1.5:0));
@@ -1528,6 +1538,34 @@ function aiThink(pi){
 /* ---------- simulation ---------- */
 /* capital guard: the one own base nearest the capital, reachable through own land (no sea, no exclave) */
 const GUARD_P=1.2,GUARD_D=.85;
+/* ---------- capital relocation (천도) ---------- */
+const MOVE_T=10,MOVE_COST=30,MOVE_CD=120;
+function canMove(pi,b){return G&&!G.tut&&!G.demo&&b.owner===pi&&b.tp!=='hq'&&!G.mv[pi]&&G.mvCd[pi]<=0&&b.count>=MOVE_COST&&G.bases.some(h=>h.tp==='hq'&&h.owner===pi)}
+function startMove(pi,b){if(!canMove(pi,b))return false;b.count-=MOVE_COST;G.mv[pi]={to:b,t:MOVE_T};
+  G.rings.push({x:b.x,y:b.y,r:8,life:1,col:'#ffd23a'});
+  if(pi===0){toast(I('crown')+' 수도 이전 시작 · '+MOVE_T+'초 동안 지켜내!',2200);tone(440,.1,'triangle',.05);tone(587,.14,'triangle',.05,0,.1)}
+  else toast(I('crown')+' '+G.players[pi].c.name+'이(가) 수도를 옮기는 중!',2200);
+  return true}
+function tickMove(dt){G.players.forEach((P,pi)=>{G.mvCd[pi]=Math.max(0,G.mvCd[pi]-dt);const m=G.mv[pi];if(!m)return;
+  if(!P.alive||m.to.owner!==pi){G.mv[pi]=null;G.mvCd[pi]=MOVE_CD/2;if(pi===0&&P.alive){toast('수도 이전 실패: 기지를 뺏겼어',2000);tone(220,.15,'square',.03)}return}
+  m.t-=dt;if(m.t>0)return;
+  const old=G.bases.find(h=>h.tp==='hq'&&h.owner===pi),nb=m.to;G.mv[pi]=null;G.mvCd[pi]=MOVE_CD;if(!old)return;
+  old.tp='bar';nb.tp='hq';nb.capHQ=false;old.capHQ=false;G.dirty=true;G.guardSig=null;
+  G.rings.push({x:nb.x,y:nb.y,r:10,life:1.2,col:'#ffd23a'},{x:old.x,y:old.y,r:8,life:.8,col:'#fff'});
+  G.floats.push({x:nb.x,y:nb.y-40,t:'새 수도',col:'#ffe36b',life:1.4});
+  if(pi===0){banner('천도 완료','이제 여기가 수도야','#ffd23a',2.2);VIB(40);tone(523,.1,'triangle',.06);tone(784,.2,'triangle',.06,0,.12)}
+  else toast(P.c.name+'이(가) 수도를 옮겼다',1800)})}
+// AI: a threatened capital flees to the safest well-stocked interior base
+function aiMove(pi,mine){const P=G.players[pi];if(G.time<90||G.mv[pi]||G.mvCd[pi]>0)return;
+  const hq=mine.find(b=>b.tp==='hq');if(!hq)return;
+  let inc=0;for(const u of G.units)if(u.t===hq&&u.o!==pi)inc++;
+  const tr=G.trOn?P.c.id:'',cautious=P.ai==='방어형'||tr==='us'||tr==='kr';
+  if(inc<Math.max(12,hq.count*(cautious?.7:1.1)))return;
+  if(Math.random()>(cautious?.6:.3))return;
+  const foes=G.bases.filter(b=>b.owner!==pi&&b.owner>=0);let best=null,bv=-1;
+  for(const b of mine){if(b===hq||b.count<MOVE_COST+8)continue;let d=1e9;for(const f of foes)d=Math.min(d,Math.hypot(f.x-b.x,f.y-b.y));
+    let inB=0;for(const u of G.units)if(u.t===b&&u.o!==pi)inB++;const v=d+b.count*2-inB*20;if(v>bv&&d>140){bv=v;best=b}}
+  if(best)startMove(pi,best)}
 function calcGuard(){
   const sig=G.bases.map(b=>b.owner+(b.tp==='hq'?'h':'')).join(',');if(sig===G.guardSig)return;G.guardSig=sig;
   const {gw,gh,land,near,bases,g}=G;for(const b of bases)b.guard=false;G.guards=[];
@@ -1542,7 +1580,7 @@ function calcGuard(){
 }
 function sim(dt){
   G.time+=dt;
-  calcGuard();
+  calcGuard();tickMove(dt);
   const bon=G.players.map(()=>0);
   for(const b of G.bases)if(b.owner>=0&&b.tp==='dep'){const sup=b.owner===0&&G.cmd==='supply';bon[b.owner]=Math.min(sup?.75:.45,bon[b.owner]+(sup?.25:.15))}
   for(const s of G.sk)s.cd=Math.max(0,s.cd-dt);
@@ -1832,6 +1870,10 @@ function drawBase0(b,hl){
   if(b.capHQ&&b.owner>=0){const cx=x-20,cy=y-24;ctx.fillStyle='#ffd23a';ctx.strokeStyle='#5a4300';ctx.lineWidth=1.2;ctx.beginPath();
     ctx.moveTo(cx-7,cy+4);ctx.lineTo(cx-7,cy-3);ctx.lineTo(cx-3.5,cy+.5);ctx.lineTo(cx,cy-5);ctx.lineTo(cx+3.5,cy+.5);ctx.lineTo(cx+7,cy-3);ctx.lineTo(cx+7,cy+4);ctx.closePath();ctx.fill();ctx.stroke()}
   if(b.owner>=0&&G&&G.vic&&G.vic[b.owner]>0){const a=Math.min(1,G.vic[b.owner]/2)*(.35+.25*Math.sin(performance.now()/150));ctx.strokeStyle=`rgba(255,215,80,${a})`;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(x,y+10,26,9,0,0,7);ctx.stroke()}
+  if(b.owner>=0&&G.mv&&G.mv[b.owner]&&G.mv[b.owner].to===b){const k=1-G.mv[b.owner].t/MOVE_T,pu=.5+.5*Math.sin(performance.now()/160);
+    ctx.strokeStyle='rgba(10,20,30,.55)';ctx.lineWidth=6;circ(x,y-6,31);ctx.stroke();
+    ctx.strokeStyle='#ffd23a';ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();ctx.arc(x,y-6,31,-Math.PI/2,-Math.PI/2+Math.PI*2*k);ctx.stroke();ctx.lineCap='butt';
+    icd(ctx,'crown',x,y-58-pu*3,16)}
   if(b.guard){const sx=x-26,sy=y+23;ctx.save();ctx.translate(sx,sy);ctx.scale(1.35,1.35);ctx.translate(-sx,-sy);ctx.fillStyle=col;ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(sx,sy-7);ctx.lineTo(sx+6,sy-5);ctx.lineTo(sx+5.5,sy+2);ctx.quadraticCurveTo(sx+4,sy+6,sx,sy+8);ctx.quadraticCurveTo(sx-4,sy+6,sx-5.5,sy+2);ctx.lineTo(sx-6,sy-5);ctx.closePath();ctx.fill();ctx.stroke();
     icd(ctx,'starw',sx,sy-.3,7.5);ctx.restore()}
   {const cap=capOf(b),f=Math.min(1,b.count/cap),gx=x-17,gy=y+21,gw2=34;
@@ -2048,9 +2090,11 @@ function renderPop(){
   $('pop').innerHTML=`<div class="t">Lv${b.lvl} ${T.n}</div><div class="d">${T.d}</div>`+
     (c?`<button id="pUp" data-c="${c}">업그레이드 · 병력 ${c}</button>`:`<button disabled>최대 레벨</button>`)+
     `<button id="pRl" class="rl${b.rally?' on':''}">${I('rally')} ${b.rally?'집결지 해제':'집결지로 지정'}</button>`+
+    (b.tp==='hq'||G.tut?'':`<button id="pMv" class="mv"></button>`)+
     (b.tp==='hq'?'':`<div class="cv">${KS.filter(k=>k!==b.tp).map(k=>`<button class="alt" data-k="${k}" data-c="${costOf(b,k)}" title="${TYPES[k].d}">${TYPES[k].n}<small>${costOf(b,k)}</small></button>`).join('')}</div>`);
   const up=$('pUp');if(up)up.onclick=()=>{upgrade(b);renderPop()};
   $('pRl').onclick=()=>{toggleRally(b);renderPop()};
+  const mvb=$('pMv');if(mvb)mvb.onclick=()=>{if(startMove(0,b)){hidePop()}};
   $('pop').querySelectorAll('[data-k]').forEach(el=>el.onclick=()=>{convert(b,el.dataset.k);renderPop()});
   refreshPop();
 }
@@ -2062,7 +2106,10 @@ function placePop(){
   left=Math.max(8,Math.min(innerWidth-w-8,left));top=Math.max(8,Math.min(innerHeight-h-8,top));
   el.style.left=left+'px';el.style.top=top+'px';
 }
-function refreshPop(){$('pop').querySelectorAll('[data-c]').forEach(el=>el.disabled=popBase.count<+el.dataset.c)}
+function refreshPop(){$('pop').querySelectorAll('[data-c]').forEach(el=>el.disabled=popBase.count<+el.dataset.c);
+  const mvb=$('pMv');if(mvb&&G){const m=G.mv[0],cd=G.mvCd[0];
+    mvb.innerHTML=I('crown')+' '+(m?(m.to===popBase?`수도 이전 중 · ${Math.ceil(m.t)}초`:'다른 기지로 이전 중'):cd>0?`수도 이전 · ${Math.ceil(cd)}초 뒤`:`수도 이전 · 병력 ${MOVE_COST}`);
+    mvb.disabled=!canMove(0,popBase)}}
 setInterval(()=>{if(popBase&&G){if(popBase.owner!==0){hidePop();return}refreshPop();placePop()}},200);
 
 /* ---------- UI ---------- */
@@ -2216,7 +2263,7 @@ const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({prog}));
 const start=d=>{if(d&&d.prog)prog=Object.assign(prog,d.prog);fixProg();selStage=Math.min(prog.unlocked,MAXST);showTitle();requestAnimationFrame(frame)};
 hot?.ready?hot.ready(start):start(hot?.data??{});
-window.__G=()=>G;window.__flagurl=FLAGURL;window.__dbg={hit,sim,newGame,fx,setG:v=>{G=v},drag:()=>drag,mus:()=>MUS.mode+":"+(AC&&AC.state)};
+window.__G=()=>G;window.__flagurl=FLAGURL;window.__dbg={hit,sim,aiMove,newGame,fx,setG:v=>{G=v},drag:()=>drag,mus:()=>MUS.mode+":"+(AC&&AC.state)};
 }
 </script>
 </body>
