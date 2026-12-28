@@ -610,6 +610,8 @@ function fixProg(){
   if(prog.tut==null){prog.tut=prog.unlocked>1||Object.keys(prog.best).length>0||prog.gold>0;if(!prog.tut)prog.newFlow=true}
   if(prog.allOpen==null)prog.allOpen=!prog.newFlow&&prog.tut;
   if(!prog.learn){prog.learn={};for(const k in prog.best)prog.learn[k.slice(1)]=1}
+  // saves from the 15-stage version: a cleared last stage opens the next one
+  {let hi=0;for(const k in prog.best){const n=+k.slice(1);if(n>hi)hi=n}prog.unlocked=Math.max(prog.unlocked||1,Math.min(MAXST,hi+1))}
   if(prog.allOpen&&!prog.seen)prog.seen={shop:1,army:1,quick:1,daily:1};
 }
 try{const s=JSON.parse(localStorage.getItem('gukga-prog')||'null');if(s)prog=Object.assign(prog,s)}catch(e){}
