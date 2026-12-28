@@ -356,6 +356,11 @@ h3,.sub,#stInfo,.note,.mlab,.bm,.it span,.mcard small,.mods small,.week,.wk2 div
 .lc .lab{border:2px solid #0a1520}
 .hc b,.lc b,#tip b{font-family:"Black Han Sans",sans-serif;font-weight:400;letter-spacing:.5px}
 .hc b{font-size:20px}.hc p{font-size:15.5px;line-height:1.55}.lc p{font-size:14.5px}#brief .lc p{font-size:14px}#tip p{font-size:14.5px}#tip b{font-size:16px}
+
+/* keyboard hint on skill buttons (only where there is a keyboard + mouse) */
+.sk .kc{display:none;position:absolute;top:3px;left:3px;z-index:3;min-width:15px;height:16px;padding:0 3px;box-sizing:border-box;border-radius:4px;
+  background:linear-gradient(180deg,#f7f9fa,#d3dade);color:#13202b;border:1px solid #0a1520;border-bottom-width:3px;font:12px/11px "Do Hyeon",sans-serif;text-align:center}
+@media (hover:hover) and (pointer:fine){.sk .kc{display:block}}
 </style>
 </head>
 <body>
@@ -2300,7 +2305,7 @@ $('bRetry').onclick=()=>{$('end').hidden=true;const c=G.cfg;newGame(c.stage,c.op
 $('bNext').onclick=()=>{$('end').hidden=true;selStage=Math.min(MAXST,G.stage+1);newGame(selStage)};
 $('bEndMenu').onclick=()=>{selStage=Math.min(prog.unlocked,MAXST);showHUD(false);G=null;showTitle()};
 const SKIC={bomb:'boom',shield:'shield',rush:'bolt',mob:'hammer',defect:'swap'};
-function buildSkb(){$('skb').innerHTML=G.sk.map((s,i)=>`<button class="sk" data-i="${i}" aria-label="${SKILLS[s.id].n} (키 ${i+1})"><i></i><span class="bi">${I(SKIC[s.id]||'star')}</span><small>${SKILLS[s.id].n}</small><span class="cdn"></span></button>`).join('');updSkb()}
+function buildSkb(){$('skb').innerHTML=G.sk.map((s,i)=>`<button class="sk" data-i="${i}" aria-label="${SKILLS[s.id].n} (키 ${i+1})"><kbd class="kc">${i+1}</kbd><i></i><span class="bi">${I(SKIC[s.id]||'star')}</span><small>${SKILLS[s.id].n}</small><span class="cdn"></span></button>`).join('');updSkb()}
 function pressSkill(i){
   if(!G||G.over||G.paused)return;const s=G.sk[i];if(!s)return;
   if(G.aim===s.id){G.aim=null;updSkb();return}
@@ -2311,7 +2316,7 @@ function pressSkill(i){
   updSkb();
 }
 function updSkb(){if(!G)return;const els=$('skb').children;
-  G.sk.forEach((s,i)=>{const el=els[i];if(!el)return;el.firstChild.style.height=(s.cd>0?s.cd/s.max*100:0)+'%';
+  G.sk.forEach((s,i)=>{const el=els[i];if(!el)return;el.querySelector('i').style.height=(s.cd>0?s.cd/s.max*100:0)+'%';
     el.classList.toggle('rdy',s.cd<=0);el.classList.toggle('on',G.aim===s.id);
     el.lastChild.textContent=s.cd>0?Math.ceil(s.cd):''})}
 setInterval(updSkb,150);
