@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>국가 쟁탈전</title>
 <meta name="description" content="기지를 끌어 병력을 보내고 지도를 내 색으로 칠하는 실시간 땅따먹기 전략 게임. 캠페인 30스테이지.">
 <meta name="theme-color" content="#14202b">
@@ -383,6 +383,11 @@ h3,.sub,#stInfo,.note,.mlab,.bm,.it span,.mcard small,.mods small,.week,.wk2 div
 .brfA svg{width:34px;height:34px}
 .brfT{font-size:15px;line-height:1.35;color:#eef2f5}.brfT small{display:block;font-size:11px;color:#a9b8a0;letter-spacing:.04em}
 .endM{margin:8px auto 0;font-size:14px;color:#dfe7ee;text-align:center}.endM b{color:#ffd23a;margin-right:4px}
+
+/* iOS ignores user-scalable=no: kill double-tap zoom on every element */
+*{touch-action:manipulation}
+#cv{touch-action:none}
+html,body{-webkit-text-size-adjust:100%;overscroll-behavior:none}
 </style>
 </head>
 <body>
@@ -2451,6 +2456,16 @@ hot?.snapshot?.(()=>({prog}));
 const start=d=>{if(d&&d.prog)prog=Object.assign(prog,d.prog);fixProg();selStage=Math.min(prog.unlocked,MAXST);showTitle();requestAnimationFrame(frame)};
 hot?.ready?hot.ready(start):start(hot?.data??{});
 if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+// iOS (Safari & Chrome): block pinch / double-tap zoom, and snap back if the page got zoomed anyway
+{const no=e=>e.preventDefault();
+ ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,no,{passive:false}));
+ document.addEventListener('touchmove',e=>{if(e.touches.length>1||(e.scale&&e.scale!==1))e.preventDefault()},{passive:false});
+ let lastT=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastT<320&&e.target.closest('button,#bottom,#hud,.sk'))e.preventDefault();lastT=n},{passive:false});
+ const vm=document.querySelector('meta[name=viewport]'),base=vm.content;
+ const unzoom=()=>{const v=window.visualViewport;if(v&&v.scale>1.01){vm.content=base.replace('maximum-scale=1','maximum-scale=1.01');requestAnimationFrame(()=>{vm.content=base;window.scrollTo(0,0)})}};
+ if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(unzoom,250));
+ addEventListener('orientationchange',()=>setTimeout(unzoom,300));
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(unzoom,200)})}
 window.__G=()=>G;window.__flagurl=FLAGURL;window.__dbg={hit,sim,aiMove,newGame,fx,setG:v=>{G=v},drag:()=>drag,mus:()=>MUS.mode+":"+(AC&&AC.state)};
 }
 </script>
